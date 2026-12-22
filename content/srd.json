@@ -6,16 +6,8 @@
   "requires": [],
   "stages": [
     {
-      "id": "rules",
-      "name": "Ruleset & level"
-    },
-    {
       "id": "race",
       "name": "Race & subrace"
-    },
-    {
-      "id": "appearance",
-      "name": "Appearance"
     },
     {
       "id": "background",
@@ -48,6 +40,10 @@
     {
       "id": "identity",
       "name": "Identity & story"
+    },
+    {
+      "id": "appearance",
+      "name": "Appearance"
     },
     {
       "id": "sheet",
@@ -111,6 +107,11 @@
     {
       "kind": "background",
       "id": "acolyte",
+      "traits": [
+        {"icon":"eye","name":"Insight","text":"Read intentions and recognize changes in behavior."},
+        {"icon":"book","name":"Religion","text":"Recall sacred traditions, rites and symbols."},
+        {"icon":"stone","name":"Shelter","text":"Find support among members of your faith."}
+      ],
       "name": "Acolyte",
       "detail": "Insight and Religion. Celestial and Infernal. Shelter of the Faithful. Holy symbol, prayer book, incense, vestments, common clothes and 15 gp.",
       "skills": [
@@ -125,6 +126,11 @@
     {
       "kind": "background",
       "id": "seeker",
+      "traits": [
+        {"icon":"eye","name":"Stealth","text":"Move quietly and keep out of sight."},
+        {"icon":"star","name":"Survival","text":"Follow tracks and navigate the wilderness."},
+        {"icon":"stone","name":"Shelter","text":"Find support among members of your faith."}
+      ],
       "name": "Temple scout",
       "detail": "Custom background using Shelter of the Faithful and the acolyte kit. Stealth and Survival. Goblin and Orc.",
       "skills": [
@@ -139,6 +145,11 @@
     {
       "kind": "class",
       "id": "fighter",
+      "traits": [
+        {"icon":"heart","name":"Second Wind","text":"Recover 1d10 + your level in HP once per short or long rest."},
+        {"icon":"shield","name":"Fighting Style","text":"Choose Defense, Dueling or Archery on the Traits screen."},
+        {"icon":"stone","name":"Training","text":"All armor, shields, simple and martial weapons."}
+      ],
       "name": "Fighter",
       "detail": "d10 HP. STR and CON saves. Second Wind restores 1d10 + level HP once per short or long rest.",
       "die": 10,
@@ -165,6 +176,11 @@
     {
       "kind": "class",
       "id": "wizard",
+      "traits": [
+        {"icon":"book","name":"Spellcasting","text":"Use Intelligence to cast spells. Choose cantrips and prepare spells under Spells."},
+        {"icon":"star","name":"Recovery","text":"Once a day after a short rest, recover spell slots totaling up to half your level, rounded up."},
+        {"icon":"shield","name":"Training","text":"Daggers, darts, slings, quarterstaffs and light crossbows. No armor."}
+      ],
       "name": "Wizard",
       "detail": "d6 HP. INT and WIS saves. INT spellcasting. Arcane Recovery once daily after a short rest, up to half your level rounded up in slot levels.",
       "die": 6,

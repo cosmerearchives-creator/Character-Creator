@@ -2,13 +2,13 @@
 
 An offline fantasy character creator for portrait Android phones. No combat or world simulation.
 
-## Android alpha 4
+## Android alpha 5
 
-Start with Create Character. Tap a choice to apply it, scroll the numbered stage list to move freely, and tap the stats panel for details. Save draft writes the active character. Open drafts or start fresh in Character Library. Save first to retain changes.
+Start with Create Character. Tap a choice to apply it, press Next to advance through Race, Origin and Class, and tap the stats panel for details. Save draft writes the active character. Open drafts or start fresh in Character Library. Save first to retain changes.
 
-The 2014 starter supports levels 1–3, human or hill dwarf, two backgrounds, fighter and wizard, fixed average HP, standard array swaps, class skills, preset gear and prepared spells from a fixed book. Appearance is text only. No persistent effects from active spells are assumed.
+New characters start at level 1. Existing level 2 and 3 drafts retain their level. The 2014 starter supports human or hill dwarf, two backgrounds, fighter and wizard, fixed average HP, standard array swaps, class skills, preset gear and prepared spells from a fixed book. Appearance is text only. No persistent effects from active spells are assumed.
 
-On Race, switch portraits to compare the options. Green numbers show racial bonuses included in each score. Tap a trait for details and press Next to advance. The current layout has been reviewed with two races.
+On Race, switch portraits to compare the options. Green numbers show racial bonuses included in each score. Tap a trait for details and press Next to advance. Other steps tint raised totals green and lowered totals red. Appearance is the last choice before review. Race, Background and Class keep the cards mounted while the selected traits update. Collections with more than two entries show page controls. The bundled backgrounds use the two painted scenes in ui/origins.png.
 
 ## Layout and scope
 

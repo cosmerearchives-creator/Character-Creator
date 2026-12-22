@@ -4,11 +4,17 @@ const Rules = preload("res://core/five.gd")
 var host
 var rules
 var c: Dictionary
-var stage := "rules"
+var stage := "race"
 var banner
 var draft_id := "hero_" + Crypto.new().generate_random_bytes(10).hex_encode()
 var expanded := false
 var notice := ""
+const CARD_STAGES = ["race","background","class"]
+var option_buttons := {}
+var page_index := 0
+var page_label: Label
+var trait_strip: HBoxContainer
+var description_label: Label
 
 func _init(view, pack):
 	host = view
@@ -60,27 +66,70 @@ func multi(key,value,limit):
 	notice = ""
 	pick(key,values)
 
-func race_cards():
+func resize_cards():
+	for card in option_buttons.values():
+		if is_instance_valid(card) and card.is_inside_tree():
+			card.custom_minimum_size.y = clampf(host.scroll.size.y - 111 - (60 if option_buttons.size() > 2 else 0),90,170)
+
+func option_cards():
+	option_buttons.clear()
 	var row := GridContainer.new()
 	row.columns = 2
 	row.add_theme_constant_override("h_separation",12)
 	host.box.add_child(row)
-	var card_height = clampf(host.scroll.size.y - 111,90,170)
-	for race in rules.options("race",c):
+	for entry in rules.options(stage,c):
 		var card := Button.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.custom_minimum_size.y = card_height
-		card.tooltip_text = race.name
-		banner.decorate(card,race.id == c.race)
-		card.draw.connect(banner.draw_card.bind(card,race))
-		card.pressed.connect(select_race.bind(race.id))
+		card.tooltip_text = entry.name
+		banner.decorate(card,entry.id == c[stage])
+		card.draw.connect(banner.draw_card.bind(card,entry))
+		card.pressed.connect(select_option.bind(entry.id))
+		option_buttons[entry.id] = card
 		row.add_child(card)
-	var selected = rules.items[c.race]
-	var strip := HBoxContainer.new()
-	host.box.add_child(strip)
-	var languages = "Languages   ·   " + ", ".join(selected.languages)
-	host.label(languages,14,host.GOLD)
-	var description = host.box.get_child(-1)
+	if option_buttons.size() > 2:
+		var pager := HBoxContainer.new()
+		host.box.add_child(pager)
+		page_label = Label.new()
+		page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for direction in [-1,1]:
+			var arrow := Button.new()
+			arrow.text = "‹" if direction < 0 else "›"
+			arrow.custom_minimum_size = Vector2(72,48)
+			banner.decorate(arrow,false,24)
+			arrow.pressed.connect(change_page.bind(direction))
+			pager.add_child(arrow)
+			if direction < 0:
+				pager.add_child(page_label)
+		page_index = floori(option_buttons.keys().find(c[stage])/2.0)
+		change_page(0)
+	resize_cards()
+	trait_strip = HBoxContainer.new()
+	host.box.add_child(trait_strip)
+	host.label("",14,host.GOLD)
+	description_label = host.box.get_child(-1)
+	update_traits()
+
+func change_page(direction):
+	var pages := ceili(option_buttons.size()/2.0)
+	page_index = posmod(page_index + direction,pages)
+	page_label.text = "%d  /  %d" % [page_index+1,pages]
+	var cards = option_buttons.values()
+	for i in cards.size():
+		cards[i].visible = floori(i/2.0) == page_index
+
+func update_traits():
+	for tile in trait_strip.get_children():
+		trait_strip.remove_child(tile)
+		tile.queue_free()
+	var selected = rules.items[c[stage]]
+	var summary = ""
+	if stage == "class":
+		summary = "Hit die  d%d    ·    Saves  %s" % [selected.die," & ".join(selected.saves)]
+	else:
+		summary = "Languages   ·   " + ", ".join(selected.languages)
+	var description = description_label
+	description.text = summary
 	for trait_data in selected.get("traits",[]):
 		var tile := Button.new()
 		tile.flat = true
@@ -95,57 +144,57 @@ func race_cards():
 		for state in ["normal","hover","pressed","focus"]:
 			tile.add_theme_stylebox_override(state,padding)
 		tile.draw.connect(banner.draw_trait.bind(tile,trait_data.icon))
-		tile.pressed.connect(func(): description.text = languages if description.text == trait_data.text else trait_data.text)
-		strip.add_child(tile)
+		tile.pressed.connect(func(): description.text = summary if description.text == trait_data.text else trait_data.text)
+		trait_strip.add_child(tile)
 
-func select_race(id):
-	if c.race != id:
+func select_option(id):
+	if c[stage] != id:
 		notice = ""
-		c.race = id
-		refresh()
+		c[stage] = id
+		# Keep both touch targets alive while the scroll container handles release.
+		for key in option_buttons:
+			var card = option_buttons[key]
+			banner.decorate(card,key == id)
+			card.queue_redraw()
+		var stages = rules.stages()
+		if stage == "class":
+			banner.update_view(rules.calculate(c),stages,stages.find_custom(func(step): return step.id == stage))
+		else:
+			banner.portrait.texture = banner.art(c.race,c["class"])
+			banner.populate_stats(rules.calculate(c))
+		update_traits()
 
-func choices(entries,job):
-	var key = "level" if stage == "rules" else stage
+func equipment_choices(entries):
+	var key = stage
 	var grid := GridContainer.new()
 	grid.columns = mini(3,entries.size())
 	grid.add_theme_constant_override("h_separation",8)
 	host.box.add_child(grid)
 	for entry in entries:
-		var level = stage == "rules"
-		var id = entry if level else entry.id
+		var id = entry.id
 		var b := Button.new()
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size.y = 54
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.text = "Level %d" % id if level else entry.name
-		if stage == "class":
-			b.icon = banner.art(c.race,id,true)
-			b.add_theme_constant_override("icon_max_width",56)
-			b.custom_minimum_size.y = 68
+		b.text = entry.name
 		banner.decorate(b,c[key]==id,16)
 		b.pressed.connect(pick.bind(key,id))
 		grid.add_child(b)
 	var current = rules.items.get(c[key],{})
-	if stage == "rules":
-		note(job.name + "  ·  " + job.unlocks.get(str(c.level),"Starting features"))
-	elif current in entries:
+	if current in entries:
 		note(current.detail)
-		if stage == "class":
-			for threshold in job.unlocks:
-				note("Level " + threshold + " · " + job.unlocks[threshold])
 	for entry in entries:
-		var id = entry if stage=="rules" else entry.id
+		var id = entry.id
 		if id == c[key]:
 			continue
 		var proposal = c.duplicate(true)
 		proposal[key] = id
 		var change = rules.delta(proposal)
-		var title = "Level %d" % id if stage=="rules" else entry.name
+		var title = entry.name
 		if change:
 			heading("Compare · " + title)
 			host.label(change,15,host.GOLD)
-		if stage != "rules":
-			note(entry.detail)
+		note(entry.detail)
 
 func field(key,title):
 	note(title)
@@ -168,7 +217,7 @@ func save():
 	var data = {"schema":1,"id":draft_id,"ruleset":rules.pack.id,"version":rules.pack.version,
 		"name":c.name if c.name.strip_edges() else "Unnamed draft","choices":c,"status":"draft"}
 	if host.storage.save_record(data) == OK:
-		if stage != "race":
+		if stage not in CARD_STAGES:
 			go("sheet")
 		notice = "Draft saved to this device."
 	else:
@@ -193,17 +242,15 @@ func draw_page():
 	if notice:
 		heading(notice)
 	match stage:
-		"rules":
-			heading(rules.pack.name)
-			choices([1,2,3],job)
-		"race":
-			race_cards()
+		"race","background","class":
+			option_cards()
 			return
-		"background","class","gear":
-			choices(rules.options(stage,c),job)
+		"gear":
+			equipment_choices(rules.options(stage,c))
 		"appearance":
 			note("Cosmetic notes have no effect on your statistics.")
 			field("appearance","Build, hair and distinguishing marks")
+			return
 		"scores":
 			note("Assign the standard array. Choosing a number swaps it with its current owner.")
 			for i in 6:

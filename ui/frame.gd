@@ -3,8 +3,8 @@ extends Control
 const ART = preload("res://ui/heroes.png")
 const GOLD = Color("f5d393")
 const IVORY = Color("fff0d4")
-const SHORT = {"rules":"Level","race":"Race","appearance":"Looks","background":"Origin","class":"Class","scores":"Scores","skills":"Skills","features":"Traits","spells":"Spells","gear":"Gear","identity":"Story","sheet":"Review"}
-const TITLES = {"rules":"Select Your Level","race":"Select Your Race","class":"Select Your Class","background":"Select Your Background","gear":"Select Equipment"}
+const SHORT = {"race":"Race","appearance":"Looks","background":"Origin","class":"Class","scores":"Scores","skills":"Skills","features":"Traits","spells":"Spells","gear":"Gear","identity":"Story","sheet":"Review"}
+const TITLES = {"race":"Select Your Race","class":"Select Your Class","background":"Select Your Background","gear":"Select Equipment"}
 var owner_ui
 var rail := ScrollContainer.new()
 var steps := VBoxContainer.new()
@@ -110,20 +110,30 @@ func draw_trait(tile,icon):
 	if index >= 0:
 		tile.draw_texture_rect_region(TRAITS,Rect2(center-Vector2(13,13),Vector2(26,26)),Rect2(index*64,0,64,64))
 
-func draw_card(card: Button, race):
+const ORIGINS = preload("res://ui/origins.png")
+
+func draw_card(card: Button, entry):
 	var c = owner_ui.c
-	var source: Rect2 = art(race.id,c["class"]).region
+	var race = entry.id if entry.kind == "race" else c.race
+	var job = entry.id if entry.kind == "class" else c["class"]
+	var source: Rect2 = art(race,job).region
 	var w := card.size.x
 	var h := card.size.y
 	var area := Rect2(4,4,w-8,h-36)
 	var width := minf(440,area.size.aspect()*283)
 	var crop := Vector2(width,width/area.size.aspect())
-	var origin := source.position + Vector2(256-width/2,70 if race.id=="hill" else 6)
-	card.draw_texture_rect_region(ART,area,Rect2(origin,crop))
-	var color := GOLD if c.race==race.id else Color("856742")
+	var origin := source.position + Vector2(256-width/2,70 if race=="hill" else 6)
+	if entry.kind == "background":
+		var panel := ORIGINS.get_size() * Vector2(1,0.5)
+		var middle := panel * Vector2(0.5,1.5 if entry.id == "seeker" else 0.5)
+		var region := area.size * minf(panel.x/area.size.x,panel.y/area.size.y)
+		card.draw_texture_rect_region(ORIGINS,area,Rect2(middle-region/2,region))
+	else:
+		card.draw_texture_rect_region(ART,area,Rect2(origin,crop))
+	var color := GOLD if c[entry.kind]==entry.id else Color("856742")
 	card.draw_line(Vector2(4,h-32),Vector2(w-4,h-32),color)
-	card.draw_string(serif,Vector2(0,h-10),race.name,HORIZONTAL_ALIGNMENT_CENTER,w,19,IVORY)
-	if c.race == race.id:
+	card.draw_string(serif,Vector2(0,h-10),entry.name,HORIZONTAL_ALIGNMENT_CENTER,w,19,IVORY)
+	if c[entry.kind] == entry.id:
 		var p := Vector2(w-19,19)
 		card.draw_circle(p,12,Color("20170c"))
 		card.draw_arc(p,12,0,TAU,32,GOLD,1.5,true)
@@ -146,7 +156,7 @@ func update_view(result, stages, index):
 		decorate(b,index == i,13)
 		for state in ["normal","pressed","hover"]:
 			b.get_theme_stylebox(state).content_margin_left = 32
-		if ui.stage == "race" and i > index:
+		if ui.stage in ui.CARD_STAGES and i > index:
 			b.disabled = true
 			b.add_theme_stylebox_override("disabled",b.get_theme_stylebox("normal"))
 			b.add_theme_color_override("font_disabled_color",Color("b5a38a"))
@@ -184,12 +194,14 @@ func populate_stats(result):
 		var header: bool = not s.has(key)
 		row.draw.connect(draw_stat.bind(row,-1 if header else icon))
 		var parts = [names.get(key,key)]
+		var bonus := 0
 		if not header:
 			icon += 1
-			parts.append("%+d" % s[key] if key in ["Initiative","Proficiency"] else str(s[key]))
+			parts.append(str(s[key]))
 			if result.mods.has(key):
-				var bonus = int(s[key] - owner_ui.c.scores[owner_ui.rules.pack.attributes.find(key)])
-				parts.append(("(%+d)" % bonus if bonus else "") if race else "%+d" % result.mods[key])
+				bonus = int(s[key] - owner_ui.c.scores[owner_ui.rules.pack.attributes.find(key)])
+				if race:
+					parts.append("(%+d)" % bonus if bonus else "")
 			elif key == "Speed":
 				parts[1] += " ft"
 		for column in parts.size():
@@ -199,8 +211,8 @@ func populate_stats(result):
 			if header:
 				line.add_theme_font_override("font",serif)
 			var color := GOLD if header else IVORY
-			if column == 2:
-				color = Color("b5e580") if "+" in line.text else Color("ed9984")
+			if bonus != 0 and column == (2 if race else 1):
+				color = Color("b5e580") if bonus > 0 else Color("ed9984")
 			line.add_theme_color_override("font_color",color)
 			line.size_flags_horizontal = SIZE_EXPAND_FILL
 			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -256,6 +268,8 @@ func arrange(inset: Vector2, area: Vector2, scroll: ScrollContainer):
 	section.size = Vector2(w,46)
 	scroll.position = inset + Vector2(0,y+46)
 	scroll.size = Vector2(w,h-y-110)
+	if owner_ui.stage in owner_ui.CARD_STAGES and not compact:
+		owner_ui.resize_cards()
 	back.position = Vector2(0,h-54)
 	back.size = Vector2(w*0.37,52)
 	forward.position = Vector2(w*0.37+12,h-54)

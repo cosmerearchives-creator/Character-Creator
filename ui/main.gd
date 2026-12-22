@@ -35,11 +35,12 @@ func layout():
 		var screen := DisplayServer.screen_get_size()
 		if safe.has_area():
 			inset += Vector2(safe.position.max(screen - safe.end)) * size / Vector2(screen)
-	scroll.position = inset
-	scroll.size = size - inset * 2
 	if creator and creator.banner.visible:
 		inset -= Vector2(14,18)
 		creator.banner.arrange(inset,size - inset*2,scroll)
+	else:
+		scroll.position = inset
+		scroll.size = size - inset * 2
 	box.custom_minimum_size.x = minf(430, scroll.size.x - 10)
 	queue_redraw()
 
@@ -103,14 +104,14 @@ func show_page(destination: String):
 		box.remove_child(node)
 		node.queue_free()
 	scroll.scroll_vertical = 0
-	if creator:
-		creator.banner.hide()
-	layout()
 	if page == "Create Character" and catalog.packs.has("srd.2014"):
 		if not creator:
 			creator = preload("res://ui/creator.gd").new(self,catalog.packs["srd.2014"])
 		creator.draw_page()
 		return
+	if creator:
+		creator.banner.hide()
+	layout()
 	var mark := Control.new()
 	mark.custom_minimum_size.y = 84
 	mark.draw.connect(emblem.bind(mark))
