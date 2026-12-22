@@ -24,7 +24,7 @@ static func roll_text(key):
 static func roll(rules,category):
 	var c = rules.c
 	var all = category == "all"
-	for key in ["race","background","class","style","gear"]:
+	for key in ["race","background","class","subclass","style","gear"]:
 		if all or category == key:
 			var pool = rules.options(key,c)
 			if pool.size():
@@ -42,6 +42,14 @@ static func roll(rules,category):
 		book.shuffle()
 		c.cantrips = cantrips.slice(0,rules.cantrip_count(c)).map(func(e):return e.id)
 		c.prepared = book.slice(0,rules.calculate(c).stats.Prepared).map(func(e):return e.id)
+	if all or category == "choices":
+		c.picks = {}
+		for group in rules.pack.get("choices",[]):
+			if group.id=="style" or group not in rules.groups(c):
+				continue
+			var pool = rules.choice_ids(c,group).filter(func(id):return rules.choice_block(c,group,id).is_empty())
+			pool.shuffle()
+			c.picks[group.id] = pool.slice(0,rules.quota(c,group))
 	if all or category == "identity":
 		for key in BIO:
 			if key != "appearance":
@@ -51,7 +59,7 @@ static func make(rules,id,status):
 	var c = rules.c
 	return {"schema":1,"ruleset":rules.pack.id,"version":rules.pack.version,"id":id,
 		"choices":c.duplicate(true),"name":c.name.strip_edges() if c.name.strip_edges() else "Unnamed draft",
-		"status":status,"modified":int(Time.get_unix_time_from_system())}
+		"tags":rules.tag_ids(c),"status":status,"modified":int(Time.get_unix_time_from_system())}
 
 static func restore(record,pack):
 	if pack.is_empty() or record.get("schema") != 1 or record.get("ruleset") != pack.id:
@@ -63,7 +71,7 @@ static func restore(record,pack):
 	for key in BIO:
 		if c.get(key,"").length() > 12000:
 			return null
-	if c.skills.size() > 4 or c.cantrips.size() > 4:
+	if c.skills.size() > 4 or c.cantrips.size() > 6:
 		return null
 	rules.c = c.duplicate(true)
 	rules.c.level = int(c.level)
@@ -89,19 +97,23 @@ static func sections(rules):
 	var job = rules.items[c["class"]]
 	var race = rules.items[c.race]
 	var origin = rules.items[c.background]
+	var current = rules.active_path(c)
+	var job_name = job.name + (" (%s)" % current.name if current.size() else "")
 	var groups = {}
-	groups["Profile"] = ["Level %d · %s · %s · %s" % [c.level,race.name,job.name,origin.name],
+	groups["Profile"] = ["Level %d · %s · %s · %s" % [c.level,race.name,job_name,origin.name],
 		"HP %d   ·   AC %d   ·   Speed %d ft" % [s.HP,s.AC,s.Speed],
 		"Initiative %+d   ·   Proficiency %+d" % [s.Initiative,s.Proficiency],
 		"Passive perception %d   ·   Carry %d lb" % [s.Passive,s.Capacity],
 		"Languages · " + ", ".join(rules.languages(c))]
 	groups["Attributes"] = []
 	for key in rules.pack.attributes:
-		groups.Attributes.append("%s   %d (%+d)     Save %+d%s" % [key,s[key],r.mods[key],s[key+" save"],"  •" if key in job.saves else ""])
+		groups.Attributes.append("%s   %d (%+d)     Save %+d%s" % [key,s[key],r.mods[key],s[key+" save"],"  •" if s[key+" save"]!=r.mods[key] else ""])
 	groups.Skills = []
 	for key in rules.pack.skills:
 		groups.Skills.append("%s  %+d   ·   %s" % [key,s[key],r.sources[key]])
 	groups.Traits = [race.name + " · " + race.detail,origin.name + " · " + origin.detail] + r.features
+	groups["Path & feats"] = rules.choice_lines(c)
+	groups.Tags = ["  •  ".join(rules.tag_names(c))]
 	groups.Training = [job.training]
 	if race.has("training"):
 		groups.Training.append(race.training)

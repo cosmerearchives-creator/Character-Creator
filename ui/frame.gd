@@ -124,31 +124,42 @@ func draw_trait(tile,icon):
 
 const ORIGINS = preload("res://ui/origins.png")
 
+const CARDS = {
+	"race":[preload("res://ui/races.png"),3,3],
+	"class":[preload("res://ui/classes.png"),4,3],
+	"background":[preload("res://ui/backgrounds.png"),3,2]
+}
+
+# Path atlases share the grid and class order of classes.png. Icons are used until a sheet exists.
+var path_sheets := {}
+
+func path_sheet(index: int):
+	if not path_sheets.has(index):
+		var file = "res://ui/paths_%d.png" % index
+		path_sheets[index] = load(file) if ResourceLoader.exists(file) else null
+	return path_sheets[index]
+
+func draw_path(tile: Button, entry, area: Rect2) -> bool:
+	var sheet = path_sheet(int(entry.get("sheet",0)))
+	if sheet == null:
+		return false
+	var cell = sheet.get_size()/Vector2(4,3)
+	var slot = int(owner_ui.rules.items[entry.owner].portrait)
+	var crop = area.size*minf((cell.x-6)/area.size.x,(cell.y-6)/area.size.y)
+	tile.draw_texture_rect_region(sheet,area,Rect2(cell*Vector2(slot%4,floori(slot/4.0))+(cell-crop)*Vector2(0.5,0.34),crop))
+	return true
+
 func draw_card(card: Button, entry):
 	var c = owner_ui.c
-	var race = entry.id if entry.kind == "race" else c.race
-	var job = entry.id if entry.kind == "class" else c["class"]
-	var source: Rect2 = art(race,job).region
 	var w := card.size.x
 	var h := card.size.y
 	var area := Rect2(4,4,w-8,h-36)
-	var width := minf(440,area.size.aspect()*283)
-	var crop := Vector2(width,width/area.size.aspect())
-	var origin := source.position + Vector2(256-width/2,70 if race=="hill" else 6)
-	if entry.has("emblem"):
-		var unit = TRAITS.get_height()
-		var radius = minf(area.size.y*0.42,w*0.32)
-		var center = area.get_center()
-		card.draw_circle(center,radius,Color(entry.tint))
-		card.draw_arc(center,radius,0,TAU,48,GOLD,1.2,true)
-		card.draw_texture_rect_region(TRAITS,Rect2(center-Vector2.ONE*radius*0.7,Vector2.ONE*radius*1.4),Rect2(TRAIT_ICONS.find(entry.emblem)*unit,0,unit,unit))
-	elif entry.kind == "background":
-		var panel := ORIGINS.get_size() * Vector2(1,0.5)
-		var middle := panel * Vector2(0.5,1.5 if entry.id == "seeker" else 0.5)
-		var region := area.size * minf(panel.x/area.size.x,panel.y/area.size.y)
-		card.draw_texture_rect_region(ORIGINS,area,Rect2(middle-region/2,region))
-	else:
-		card.draw_texture_rect_region(ART,area,Rect2(origin,crop))
+	var atlas = CARDS[entry.kind]
+	var slot = int(entry.get("portrait",0))
+	var tile = atlas[0].get_size()/Vector2(atlas[1],atlas[2])
+	var start = tile*Vector2(slot%atlas[1],floori(float(slot)/atlas[1]))
+	var crop = area.size*minf((tile.x-6)/area.size.x,(tile.y-6)/area.size.y)
+	card.draw_texture_rect_region(atlas[0],area,Rect2(start+(tile-crop)*Vector2(0.5,0.34),crop))
 	var color := GOLD if c[entry.kind]==entry.id else Color("856742")
 	card.draw_line(Vector2(4,h-32),Vector2(w-4,h-32),color)
 	card.draw_string(serif,Vector2(0,h-10),entry.name,HORIZONTAL_ALIGNMENT_CENTER,w,15 if entry.name.length()>13 else 19,IVORY)
@@ -223,6 +234,7 @@ func populate_stats(result):
 			if result.mods.has(key):
 				bonus = int(s[key] - owner_ui.c.scores[owner_ui.rules.pack.attributes.find(key)])
 				if race:
+					bonus = int(owner_ui.rules.items[owner_ui.c.race].bonus[owner_ui.rules.pack.attributes.find(key)])
 					parts.append("(%+d)" % bonus if bonus else "")
 			elif key == "Speed":
 				parts[1] += " ft"

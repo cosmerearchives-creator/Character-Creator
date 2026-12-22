@@ -6,6 +6,7 @@ var c: Dictionary
 var body := VBoxContainer.new()
 var tabs := HBoxContainer.new()
 var groups := {}
+var summary: Label
 var story_key := "personality"
 
 func _init(controller):
@@ -18,7 +19,7 @@ func _init(controller):
 	else:
 		groups = Heroes.sections(ui.rules)
 		header()
-		configure(["Hero","Skills","Details","Story"])
+		configure(["Hero","Skills","Details","Story","Level"])
 	choose(0)
 
 func text_line(parent,value,size := 16,gold := false):
@@ -76,7 +77,7 @@ func header():
 	lines.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(lines)
 	text_line(lines,c.name if c.name else "Unnamed hero",23,true)
-	text_line(lines,groups.Profile[0],15)
+	summary = text_line(lines,groups.Profile[0],15)
 	text_line(lines,c.alignment if c.alignment else "Alignment unspecified",14,true)
 
 func identity(index):
@@ -139,8 +140,89 @@ func editor(key):
 		edit.text = (edit.text + prefix + Heroes.roll_text(key)).left(12000)
 		c[key] = edit.text)
 
+func advance(level):
+	c.level = clampi(level,1,int(ui.rules.pack.max_level))
+	refresh_level()
+
+func spend(key):
+	var points = ui.rules.allocations(c)
+	if key=="":
+		points.clear()
+	elif points.size()<ui.rules.point_budget(c):
+		points.append(key)
+	c.increases = points
+	refresh_level()
+
+func refresh_level():
+	groups = Heroes.sections(ui.rules)
+	summary.text = groups.Profile[0]
+	var stages = ui.rules.stages()
+	ui.banner.update_view(ui.rules.calculate(c),stages,stages.size()-1)
+	ui.host.layout()
+	choose(4)
+
+func progression():
+	var rules = ui.rules
+	var job = rules.items[c["class"]]
+	var r = rules.calculate(c)
+	var row = HBoxContainer.new()
+	body.add_child(row)
+	action(row,"−",advance.bind(c.level-1)).disabled = c.level==1
+	var picker = OptionButton.new()
+	picker.custom_minimum_size = Vector2(136,48)
+	for n in range(1,int(rules.pack.max_level)+1):
+		picker.add_item("Level %d" % n)
+	picker.select(c.level-1)
+	picker.item_selected.connect(func(i):advance(i+1))
+	row.add_child(picker)
+	action(row,"+",advance.bind(c.level+1)).disabled = c.level==rules.pack.max_level
+	text_line(body,"%s   ·   HP %d   ·   Proficiency +%d" % [job.name,r.stats.HP,r.stats.Proficiency],16,true)
+	var points = rules.allocations(c)
+	var left = rules.point_budget(c)-points.size()
+	if rules.point_budget(c)>0:
+		text_line(body,"Ability points left   ·   %d" % left,15,true)
+		var grid = GridContainer.new()
+		grid.columns = 3
+		body.add_child(grid)
+		for key in rules.pack.attributes:
+			var total = r.stats[key]
+			var cap = 24 if job.id=="barbarian" and c.level==20 and key in ["STR","CON"] else 20
+			action(grid,"%s  %d" % [key,total],spend.bind(key)).disabled = left==0 or total>=cap
+		action(body,"Reset increases",spend.bind("")).disabled = points.is_empty()
+	var chosen = rules.path(c)
+	if chosen.size():
+		action(body,"%s   ·   %s" % [job.path_title,chosen.name if c.level>=chosen.level else "Level %d" % chosen.level],ui.go_features.bind("path"))
+	var made := 0
+	var needed := 0
+	for group in rules.groups(c):
+		made += rules.picks(c,group).size()
+		needed += rules.picks(c,group).size()+rules.open_picks(c,group)
+	if needed:
+		action(body,"Class choices   ·   %d / %d" % [made,needed],ui.go_features.bind("picks"))
+	var feat_slots = rules.improvement_slots(c).size()
+	if feat_slots:
+		action(body,"Feats   ·   %d / %d improvements" % [rules.feats(c).size(),feat_slots],ui.go_features.bind("feats"))
+	if rules.casting(c):
+		text_line(body,"Slots by tier   ·   "+str(job.slots[c.level-1]),15)
+		action(body,"Edit spells   ·   %d / %d" % [c.prepared.size(),r.stats.Prepared],ui.go.bind("spells"))
+	for n in range(c.level,0,-1):
+		var active = rules.tags(c,n)
+		if active.size():
+			text_line(body,"Level %d" % n,17,true)
+			text_line(body,"   •   ".join(active),15)
+	for n in range(c.level+1,int(rules.pack.max_level)+1):
+		var tags = rules.tags(c,n)
+		if tags.is_empty():
+			continue
+		text_line(body,"Next unlock   ·   Level %d" % n,17,true)
+		text_line(body,"   •   ".join(tags),15)
+		break
+
 func review(index):
-	var items = [["Profile"],["Skills"],["Traits","Training","Equipment","Spells"],["Story"]][index]
+	if index==4:
+		progression()
+		return
+	var items = [["Profile"],["Skills"],["Tags","Path & feats","Traits","Training","Equipment","Spells"],["Story"]][index]
 	var r = ui.rules.calculate(c)
 	if index == 0:
 		if r.issues.size():
@@ -165,7 +247,7 @@ func review(index):
 			stat.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			var save_line = text_line(lines,"Save %+d" % r.stats[key+" save"],13)
 			save_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			if key in ui.rules.items[c["class"]].saves:
+			if r.stats[key+" save"]!=r.mods[key]:
 				save_line.add_theme_color_override("font_color",Color("b5e580"))
 		text_line(body,"Green saves include proficiency.",13)
 	for key in items:
@@ -194,7 +276,7 @@ func review(index):
 	action(actions,"Library",ui.host.show_page.bind("Character Library"))
 
 func roll_menu():
-	var keys = ["race","background","class","scores","skills","gear","identity"]
+	var keys = ["race","background","class","subclass","choices","scores","skills","gear","identity"]
 	if ui.rules.casting(c):
 		keys.append("spells")
 	elif c["class"]=="fighter":

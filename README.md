@@ -2,6 +2,10 @@
 
 An offline fantasy character creator for portrait Android phones. No combat or world simulation.
 
+## Android alpha 9
+
+Adds levels 1 to 20, illustrated race, background and class cards, three paths per class, feats, level-based class choices and character tags. See Local progression preview and Paths, feats and class choices below. Path cards use icons.
+
 ## Android alpha 8
 
 Choose Body in Appearance for practical or fantasy male and female builds. Outfit offers class-compatible clothing and armor and a toggle for the signature class weapon. Colors adjusts hair and cloth. Head includes skin tone. Visual choices never grant equipment bonuses. The nine races use standard, broad, stocky or small proportions. The twelve classes use one signature weapon each, independent of gear and subclass.
@@ -95,3 +99,23 @@ Phoenix Plate is a Paladin cosmetic on the shared feminine fit. CLASS_FITS filte
 ## Four standard body fits
 
 Appearance > Layers uses choices.look.fit. The generated bodies.png atlas supplies practical_m, practical_f, fantasy_m and fantasy_f. FITS defines the atlas crop and body anchors. GARMENT_FIT maps Leather to practical_f and Phoenix Plate to fantasy_f, including on older records without fit. CLASS_FITS still applies. Changing fit removes the active garment. Male fits currently have base clothing only. Head selection remains independent. The standard.png atlas supplies the tunic and racial accessories.
+
+## Local progression preview
+
+Race, background and class cards use generated portrait atlases with zero-based portrait indices. Review > Level supports levels 1–20. Class data stores one progression array per level, improvement thresholds, slot rows and applicable known spell and cantrip counts. The optional choices.increases list records ability IDs in selection order. Each improvement grants two points. Only valid points within the current budget apply. Lowering the level preserves inactive picks and flags incompatible spells for review. Reset clears all picks. The library, JSON and print sheet use the same results.
+
+The 2014 progression tables and spell tags adapt https://github.com/5e-bits/5e-database/tree/main/src/2014/en under the included 5e-database-LICENSE.md and SRD attribution in Settings. Each class follows one preset subclass. Features are descriptive tags unless explicitly calculated. Wizard books are curated. Multiclassing remains future work.
+
+## Paths, feats and class choices
+
+Traits has four tabs. Path selects one of three subclasses per class and can be set before it unlocks. Choices lists the active groups, such as fighting styles, expertise, metamagic, pact boons, invocations and Hunter techniques. Feats replaces one ability score improvement with a feat. Review > Level links to each tab and shows what is still open.
+
+The 2014 SRD contains one subclass per class and the Grappler feat. Entries marked SRD follow it in condensed form. Entries marked Original (24 paths and 15 feats) were written for this project and are mostly descriptive tags.
+
+Data lives in content/srd.json. Kinds subclass, feat and option hold entries. The choices list defines each group with its class, optional path, counts by level and options. The source values trained and untrained build a group from skills. Entries can use requires (level, cantrip, pact, casting or a minimum score) and effects (hp per level, speed, initiative, passive, capacity, base_ac or an ability).
+
+Records keep schema 1 and pack revision 2. Optional fields are choices.subclass, choices.feats (keyed by the improvement level replaced) and choices.picks (lists by group). Picks above the current level or with unmet requirements are stored but inactive. A path from another class falls back to the SRD path. Older records use the SRD path and stay complete until a class choice is made. Each saved record also has a derived tags list of stable IDs, such as path.champion or metamagic.twinned_spell, for other programs. The app never reads it back.
+
+Extra cantrips, Magical Secrets, Mystic Arcanum, Spell Mastery and Pact of the Tome spells are tags without a picker.
+
+Tests run in full by default. Pass part names after -- to run independent parts in separate processes, for example `--script tests/run.gd -- core builds`. PARTS in tests/run.gd lists them.

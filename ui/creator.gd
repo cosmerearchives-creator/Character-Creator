@@ -12,6 +12,7 @@ var last_saved := {}
 var saved_status := "draft"
 var expanded := false
 var look_tab := 0
+var feature_tab := "traits"
 var notice := ""
 const CARD_STAGES = ["race","background","class"]
 var option_buttons := {}
@@ -41,6 +42,10 @@ func go(id):
 	expanded = false
 	notice = ""
 	refresh()
+
+func go_features(tab):
+	feature_tab = tab
+	go("features")
 
 func button(title, callback, selected := false):
 	var b = host.action(title,callback,selected)
@@ -254,6 +259,8 @@ func details(result):
 	note(job.training + " " + race.get("training",""))
 	for feature in result.features:
 		note(feature)
+	for line in rules.choice_lines(c):
+		note(line)
 	heading("Skills")
 	for key in rules.pack.skills:
 		note("%s %+d  ·  %s" % [key,s[key],result.sources[key]])

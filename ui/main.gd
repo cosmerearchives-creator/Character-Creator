@@ -151,6 +151,7 @@ func show_page(destination: String):
 		"Settings":
 			label("Storage · Local to this device")
 			label("Display · Portrait")
+			label("Level and spell data adapted from 5e-bits/5e-database (2014)\n"+catalog.packs.get("srd.2014",{}).get("credits",""),13)
 			label("Includes material adapted from the System Reference Document 5.1 by Wizards of the Coast LLC, https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ . Descriptions condensed and starter choices curated.",14)
 		"Check for Updates":
 			label("Installed version " + ProjectSettings.get_setting("application/config/version"))

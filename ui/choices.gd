@@ -23,6 +23,10 @@ var granted := []
 var invalid := []
 var count := 0
 var compact := false
+var offset := 0
+var pages := 1
+var group := {}
+const GLYPHS = {"Athletics":0,"Acrobatics":12,"Arcana":3,"History":14,"Insight":17,"Religion":10,"Perception":17,"Stealth":11,"Survival":1,"Investigation":17,"Animal Handling":19,"Medicine":15,"Intimidation":16}
 
 func _init(controller):
 	rules = controller.rules
@@ -63,10 +67,12 @@ func _init(controller):
 			control("",turn.bind(1))
 			control("›",turn.bind(1),48)
 		"features":
-			control("Class traits",set_tab.bind("traits"))
-			tab = "traits"
-			if rules.options("style",c).size():
-				control("Fighting style",set_tab.bind("style"))
+			control("‹",turn.bind(-1),48)
+			for entry in [["Traits","traits"],["Path","path"],["Choices","picks"],["Feats","feats"]]:
+				control(entry[0],set_tab.bind(entry[1]))
+			tab = controller.feature_tab
+			controller.feature_tab = "traits"
+			control("›",turn.bind(1),48)
 		"gear":
 			bar.hide()
 	for i in 6:
@@ -91,7 +97,7 @@ func control(title,callback,width := 0):
 	controls.append(b)
 
 func turn(direction):
-	page = posmod(page+direction,maxi(1,ceili(entries.size()/6.0)))
+	page = posmod(page+direction,pages)
 	rebuild()
 
 func set_tab(value):
@@ -99,9 +105,22 @@ func set_tab(value):
 	page = 0
 	rebuild()
 
+# Every group starts on a new page so that the arrows walk through all choices.
+func group_pages() -> Array:
+	var result = []
+	for item in rules.groups(c):
+		var ids = rules.choice_ids(c,item).duplicate()
+		for id in rules.stored(c,item):
+			if id not in ids:
+				ids.push_front(id)
+		for start in range(0,ids.size(),6):
+			result.append([item,ids.slice(start,start+6)])
+	return result
+
 func rebuild():
 	entries = []
 	invalid = []
+	group = {}
 	var job = rules.items[c["class"]]
 	match stage:
 		"scores":
@@ -113,14 +132,28 @@ func rebuild():
 			invalid = c.skills.filter(func(skill): return skill not in eligible)
 			entries = invalid + granted.filter(func(skill): return skill not in invalid) + eligible
 		"features":
-			if tab == "traits":
-				entries = job.traits.duplicate()
-				for level in job.unlocks:
-					if c.level >= int(level):
-						var split = job.unlocks[level].split(" · ",true,1)
-						entries.append({"name":split[0],"text":job.unlocks[level],"icon":6})
-			else:
-				entries = rules.options("style",c)
+			controls[3].visible = rules.groups(c).size()>0
+			if tab == "picks" and not controls[3].visible:
+				tab = "traits"
+			match tab:
+				"traits":
+					entries = job.traits.duplicate()
+					var known = rules.active_path(c)
+					for level in range(1,c.level+1):
+						for feature in rules.tags(c,level):
+							if level>1 or known.get("features",[]).any(func(f):return f.name==feature):
+								entries.append({"name":feature,"text":rules.tag_text(c,level,feature),"icon":known.icon if known.get("features",[]).any(func(f):return f.name==feature) else 6})
+				"path":
+					entries = rules.options("subclass",c)
+				"feats":
+					entries = rules.options("feat",c)
+				"picks":
+					var sheets = group_pages()
+					page = mini(page,sheets.size()-1)
+					group = sheets[page][0]
+					for id in sheets[page][1]:
+						entries.append(rules.items[id] if rules.items.has(id) else {"id":id,"name":id,"skill":id,"detail":rules.pack.skill_descriptions[id]})
+					pages = sheets.size()
 		"gear":
 			entries = rules.options("gear",c)
 		"spells":
@@ -138,8 +171,16 @@ func rebuild():
 					if rules.items[id] not in entries:
 						invalid.append(id)
 						entries.push_front(rules.items[id])
-	count = mini(6,entries.size()-page*6)
+	if group.is_empty():
+		pages = maxi(1,ceili(entries.size()/6.0))
+	offset = 0 if group.size() else page*6
+	count = mini(6,entries.size()-offset)
 	grid.columns = 2 if count in [2,4] else 3
+	if stage == "features":
+		# Hold the height of two rows so that switching tabs never moves the frame.
+		grid.custom_minimum_size.y = 115 if compact else 150
+		for b in tiles:
+			b.custom_minimum_size.y = (115 if compact else 150) if tab == "path" else (56 if compact else 72)
 	refresh()
 
 func step_score(direction):
@@ -159,8 +200,66 @@ func reset_scores(randomize_scores):
 		c.scores.shuffle()
 	refresh()
 
+func choose_feature(item) -> String:
+	if tab == "traits":
+		return item.text
+	var message = item.name + " · " + item.detail
+	match tab:
+		"path":
+			c.subclass = item.id
+			rebuild()
+			return path_message(item)
+		"picks":
+			if group.id=="style":
+				c.style = item.id
+				return message
+			if not c.has("picks"):
+				c.picks = {}
+			var chosen = c.picks.get(group.id,[])
+			if item.id in chosen:
+				chosen.erase(item.id)
+			else:
+				var block = rules.choice_block(c,group,item.id)
+				if block:
+					return block + ". " + message
+				if rules.picks(c,group).size()>=rules.quota(c,group):
+					if rules.quota(c,group)>1:
+						return "Deselect one first. " + message
+					chosen.clear()
+				chosen.append(item.id)
+			c.picks[group.id] = chosen
+			rebuild()
+		"feats":
+			if item.id in rules.feats(c).values():
+				rules.remove_feat(c,item.id)
+				return "Removed. " + message
+			var block = rules.feat_block(c,item.id,rules.calculate(c).stats)
+			if block:
+				return block + ". " + message
+			var spent = rules.allocations(c).size()
+			var slot = rules.add_feat(c,item.id)
+			if slot.is_empty():
+				return ("Remove a feat first. " if rules.improvement_slots(c).size() else "First feat at level 4. ") + message
+			var lost = spent-rules.allocations(c).size()
+			return "Level %s feat. " % slot + ("Replaces %d ability points. " % lost if lost>0 else "") + message
+	return message
+
+func path_message(item) -> String:
+	var unlocks = item.features.map(func(f):return "L%d %s" % [f.level,f.name.replace("Channel Divinity: ","")])
+	return "%s\n%s" % [item.detail if c.level>=item.level else "Starts at level %d. " % item.level + item.detail,"  ·  ".join(unlocks)]
+
+# Returns a short reason when an entry cannot be used right now.
+func blocked(item,stats) -> String:
+	if stage != "features":
+		return ""
+	if tab == "picks":
+		return rules.choice_block(c,group,item.id)
+	if tab == "feats":
+		return rules.feat_block(c,item.id,stats)
+	return ""
+
 func choose(i):
-	var item = entries[page*6+i]
+	var item = entries[offset+i]
 	var message := ""
 	match stage:
 		"scores":
@@ -177,13 +276,9 @@ func choose(i):
 			else:
 				message = toggle("skills",item,message)
 		"features":
-			if tab == "style":
-				c.style = item.id
-				message = item.detail
-			else:
-				message = item.text
+			message = choose_feature(item)
 		"spells":
-			message = toggle(tab,item.id,item.detail + " · " + item.summary)
+			message = toggle(tab,item.id,item.name + " · " + item.detail + " · " + item.summary)
 			if item.id in invalid:
 				page = 0
 				rebuild()
@@ -205,7 +300,6 @@ func refresh(message := ""):
 	var result = rules.calculate(c)
 	frame.populate_stats(result)
 	var s = result.stats
-	var pages = ceili(entries.size()/6.0)
 	match stage:
 		"scores":
 			var key = entries[score_index]
@@ -217,10 +311,31 @@ func refresh(message := ""):
 			if not message:
 				message = "Choose %d class skills. Green skills come from race or origin." % limit
 		"features":
-			for n in controls.size():
-				frame.decorate(controls[n],(tab == "traits") == (n == 0),15)
-			if not message:
-				message = rules.items[c.style].detail if tab=="style" else "Tap a trait to read its description."
+			controls[0].visible = pages>1
+			controls[-1].visible = pages>1
+			for n in 4:
+				frame.decorate(controls[n+1],["traits","path","picks","feats"][n] == tab,13)
+			var where = "   ·   %d/%d" % [page+1,pages] if pages>1 else ""
+			match tab:
+				"traits":
+					frame.section.text = "Feats & abilities" + where
+					if not message:
+						message = "Tap a trait to read its description."
+				"path":
+					frame.section.text = rules.items[c["class"]].path_title
+					if not message:
+						message = path_message(rules.path(c))
+				"picks":
+					var made = rules.picks(c,group).size()
+					frame.section.text = "%s   ·   %d of %d" % [group.name,made,rules.quota(c,group)]
+					if not message:
+						message = "Page %d of %d. " % [page+1,pages] if pages>1 else ""
+						message += "Choose %d more." % rules.open_picks(c,group) if rules.open_picks(c,group)>0 else "Tap a choice to read about it."
+				"feats":
+					var slots = rules.improvement_slots(c).size()
+					frame.section.text = "Feats   ·   %d of %d" % [rules.feats(c).size(),slots]
+					if not message:
+						message = "Page %d of %d. " % [page+1,pages] + ("Each feat replaces one ability score improvement." if slots else "Your first feat or ability improvement arrives at level 4.")
 		"spells":
 			controls[1].text = "Cantrips %d/%d" % [c.cantrips.size(),rules.cantrip_count(c)]
 			controls[2].text = "%s %d/%d" % [rules.spell_label(c),c.prepared.size(),s.Prepared]
@@ -250,13 +365,18 @@ func refresh(message := ""):
 		var b = tiles[i]
 		b.visible = i < count
 		if b.visible:
-			var item = entries[page*6+i]
+			var item = entries[offset+i]
 			var selected := false
+			b.set_meta("blocked",blocked(item,s))
 			match stage:
 				"scores": selected = i == score_index
 				"skills": selected = item in c.skills
 				"gear": selected = c.gear == item.id
-				"features": selected = tab == "style" and c.style == item.id
+				"features":
+					match tab:
+						"path": selected = rules.path(c).id == item.id
+						"picks": selected = item.id in rules.stored(c,group)
+						"feats": selected = item.id in rules.feats(c).values()
 				"spells": selected = item.id in c[tab]
 			frame.decorate(b,selected)
 			b.set_meta("selected",selected)
@@ -265,7 +385,7 @@ func refresh(message := ""):
 func paint(b,i):
 	if i >= count:
 		return
-	var item = entries[page*6+i]
+	var item = entries[offset+i]
 	var w = b.size.x
 	var mid = round(w/2)
 	var title := ""
@@ -282,10 +402,9 @@ func paint(b,i):
 		"skills":
 			texture = frame.ICONS
 			icon = rules.pack.attributes.find(rules.pack.skills[item])
-			var glyphs = {"Athletics":0,"Acrobatics":12,"Arcana":3,"History":14,"Insight":17,"Religion":10,"Perception":17,"Stealth":11,"Survival":1,"Investigation":17,"Animal Handling":19,"Medicine":15,"Intimidation":16}
-			if item in glyphs:
+			if item in GLYPHS:
 				texture = ART
-				icon = glyphs[item]
+				icon = GLYPHS[item]
 			title = item
 			subtitle = rules.pack.skills[item]
 			if item in granted:
@@ -304,23 +423,39 @@ func paint(b,i):
 					subtitle = "Remove"
 		"features":
 			title = item.name
-			if item.icon is String:
+			if tab == "path":
+				subtitle = "SRD" if item.source == "SRD" else "Original"
+			var block = b.get_meta("blocked","")
+			if block:
+				subtitle = block
+				color = RED if b.get_meta("selected",false) else Color("a3937c")
+			if item.has("skill"):
+				texture = ART if item.id in GLYPHS else frame.ICONS
+				icon = GLYPHS.get(item.id,rules.pack.attributes.find(rules.pack.skills[item.id]))
+			elif item.icon is String:
 				texture = frame.TRAITS
 				icon = maxi(0,frame.TRAIT_ICONS.find(item.icon))
 			else:
 				icon = int(item.icon)
 	var unit = texture.get_height()
-	var radius = 26 if stage == "gear" else (12 if subtitle else 16)
+	var large: bool = stage == "gear" or (stage == "features" and tab == "path")
+	var radius = 26 if large else (12 if subtitle else 16)
 	if compact:
 		radius -= 3
-	b.draw_texture_rect_region(texture,Rect2(mid-radius,(12 if compact else 17) if stage == "gear" else (3 if compact else 7),radius*2,radius*2),Rect2(icon*unit,0,unit,unit))
+	var painted: bool = stage == "features" and tab == "path" and frame.draw_path(b,item,Rect2(4,4,w-8,b.size.y-48))
+	if not painted:
+		b.draw_texture_rect_region(texture,Rect2(mid-radius,(b.size.y-48)/2-radius+4 if tab == "path" else (12.0 if compact else 17.0) if large else (3 if compact else 7),radius*2,radius*2),Rect2(icon*unit,0,unit,unit))
 	var font = b.get_theme_default_font()
 	var fs := 15
 	while fs > 11 and font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x > w-6:
 		fs -= 1
-	b.draw_string(font,Vector2(2,b.size.y-21 if stage == "gear" else (b.size.y-23 if subtitle else b.size.y-10)),title,HORIZONTAL_ALIGNMENT_CENTER,w-4,fs,color)
+	while title.length()>3 and font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x>w-6:
+		title=title.left(title.length()-2)+"…"
+	b.draw_string(font,Vector2(2,b.size.y-(26 if subtitle else 21) if large else (b.size.y-23 if subtitle else b.size.y-10)),title,HORIZONTAL_ALIGNMENT_CENTER,w-4,fs,color)
 	if subtitle:
 		b.draw_string(font,Vector2(2,b.size.y-6),subtitle,HORIZONTAL_ALIGNMENT_CENTER,w-4,12,frame.GOLD if color==frame.IVORY else color)
 	if b.get_meta("selected",false):
 		var p = Vector2(w-14,14)
+		if painted:
+			b.draw_circle(p,10,Color("20170c"))
 		b.draw_polyline([p+Vector2(-5,0),p+Vector2(-2,3),p+Vector2(5,-4)],frame.GOLD,2,true)
