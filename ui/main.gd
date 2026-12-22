@@ -38,14 +38,15 @@ func layout():
 	scroll.position = inset
 	scroll.size = size - inset * 2
 	if creator and creator.banner.visible:
-		creator.banner.position = inset
-		creator.banner.size = Vector2(scroll.size.x,64)
-		scroll.position.y += 72
-		scroll.size.y -= 72
+		inset -= Vector2(14,18)
+		creator.banner.arrange(inset,size - inset*2,scroll)
 	box.custom_minimum_size.x = minf(430, scroll.size.x - 10)
 	queue_redraw()
 
 func _draw():
+	if page == "Create Character":
+		draw_rect(Rect2(Vector2.ZERO,size),Color("090a10"))
+		return
 	var middle := size * 0.5
 	for i in range(48, 0, -1):
 		draw_circle(Vector2(middle.x, size.y * 0.22), size.y * i / 64.0, Color("467582", 0.009))
@@ -97,6 +98,7 @@ func action(title: String, destination, primary := false):
 
 func show_page(destination: String):
 	page = destination
+	queue_redraw()
 	for node in box.get_children():
 		box.remove_child(node)
 		node.queue_free()

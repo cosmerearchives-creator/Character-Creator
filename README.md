@@ -2,11 +2,17 @@
 
 An offline fantasy character creator for portrait Android phones. No combat or world simulation.
 
-## Android alpha 2
+## Android alpha 3
 
-Start with Create Character. Tap a choice to apply it, use the stage dropdown to move freely, and expand the pinned bar for details. Save draft writes the active character. Open drafts or start fresh in Character Library. Save first to retain changes.
+Start with Create Character. Tap a choice to apply it, scroll the numbered stage list to move freely, and tap the stats panel for details. Save draft writes the active character. Open drafts or start fresh in Character Library. Save first to retain changes.
 
 The 2014 starter supports levels 1–3, human or hill dwarf, two backgrounds, fighter and wizard, fixed average HP, standard array swaps, class skills, preset gear and prepared spells from a fixed book. Appearance is text only. No persistent effects from active spells are assumed.
+
+## Layout and scope
+
+Character Creator is a profile builder. Treat abilities, feats and similar choices as descriptive tags. They can change the sheet text and relevant displayed values. Icons and selection cards can have individual artwork. No in-world graphics, casting animations, combat logic or executable powers are needed.
+
+The portrait creator uses ui/frame.gd for the fixed stage list, central preview, stats and navigation. Choices scroll separately. Review and expanded statistics use the full reading area. The original generated 2D illustration atlas in ui/heroes.png has human and dwarf rows, fighter and wizard columns. This is placeholder art, independent of gear and ability choices.
 
 ## Setup
 

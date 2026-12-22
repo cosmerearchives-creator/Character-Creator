@@ -87,10 +87,27 @@ func run():
 					await process_frame
 					await process_frame
 					check(main.box.size.x <= main.scroll.size.x, "Fit " + step.id)
+					var frame = creator.banner
+					check(frame.forward.global_position.y >= main.scroll.global_position.y + main.scroll.size.y, "Fixed footer")
+					check(frame.forward.global_position.y + frame.forward.size.y <= viewport.y, "Footer on screen")
+					if step.id != "sheet":
+						check(frame.stats.global_position.y + frame.stats.size.y <= main.scroll.global_position.y,"Stats clear of choices")
+					if step.id == "race":
+						var old_region = frame.portrait.texture.region
+						main.box.get_child(0).get_child(1).pressed.emit()
+						check(creator.c.race == "hill" and frame.portrait.texture.region != old_region,"Portrait switches")
+						creator.pick("race","human")
 				creator.toggle()
 				creator.toggle()
 				creator.go("rules")
-			main.box.get_child(-1).pressed.emit()
+			if index == 4:
+				main.creator.banner.forward.pressed.emit()
+				check(main.creator.stage == "race","Next stage")
+				main.creator.banner.back.pressed.emit()
+				check(main.creator.stage == "rules","Previous stage")
+				main.creator.banner.menu.pressed.emit()
+			else:
+				main.box.get_child(-1).pressed.emit()
 			check(main.page == "Home", "Return")
 	main.storage = store
 	store.prepare()

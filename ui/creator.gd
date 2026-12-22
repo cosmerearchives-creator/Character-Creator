@@ -5,7 +5,7 @@ var host
 var rules
 var c: Dictionary
 var stage := "rules"
-var banner := Button.new()
+var banner
 var draft_id := "hero_" + Crypto.new().generate_random_bytes(10).hex_encode()
 var expanded := false
 var notice := ""
@@ -14,9 +14,8 @@ func _init(view, pack):
 	host = view
 	rules = Rules.new(pack)
 	c = rules.c
+	banner = preload("res://ui/frame.gd").new(self)
 	host.add_child(banner)
-	banner.add_theme_font_size_override("font_size",16)
-	banner.pressed.connect(toggle)
 
 func toggle():
 	expanded = not expanded
@@ -61,14 +60,48 @@ func multi(key,value,limit):
 	notice = ""
 	pick(key,values)
 
-func card(key,id,title,description):
-	var proposal = c.duplicate(true)
-	proposal[key] = id
-	var change = rules.delta(proposal)
-	button(("✓  " if c[key] == id else "") + title, pick.bind(key,id), c[key] == id)
-	note(description)
-	if change:
-		host.label(change,15,host.GOLD)
+func choices(entries,job):
+	var key = "level" if stage == "rules" else stage
+	var grid := GridContainer.new()
+	grid.columns = mini(3,entries.size())
+	grid.add_theme_constant_override("h_separation",8)
+	host.box.add_child(grid)
+	for entry in entries:
+		var level = stage == "rules"
+		var id = entry if level else entry.id
+		var b := Button.new()
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.y = 54
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.text = "Level %d" % id if level else entry.name
+		if stage in ["race","class"]:
+			b.icon = banner.art(id if stage=="race" else c.race,id if stage=="class" else job.id,true)
+			b.add_theme_constant_override("icon_max_width",56)
+			b.custom_minimum_size.y = 68
+		banner.decorate(b,c[key]==id,16)
+		b.pressed.connect(pick.bind(key,id))
+		grid.add_child(b)
+	var current = rules.items.get(c[key],{})
+	if stage == "rules":
+		note(job.name + "  ·  " + job.unlocks.get(str(c.level),"Starting features"))
+	elif current in entries:
+		note(current.detail)
+		if stage == "class":
+			for threshold in job.unlocks:
+				note("Level " + threshold + " · " + job.unlocks[threshold])
+	for entry in entries:
+		var id = entry if stage=="rules" else entry.id
+		if id == c[key]:
+			continue
+		var proposal = c.duplicate(true)
+		proposal[key] = id
+		var change = rules.delta(proposal)
+		var title = "Level %d" % id if stage=="rules" else entry.name
+		if change:
+			heading("Compare · " + title)
+			host.label(change,15,host.GOLD)
+		if stage != "rules":
+			note(entry.detail)
 
 func field(key,title):
 	note(title)
@@ -106,38 +139,20 @@ func draw_page():
 		go("features")
 		return
 	var job = rules.items[c["class"]]
-	banner.visible = true
-	banner.text = "HP %d    AC %d    Speed %d ft    Init %+d\n%s  ·  %s" % [s.HP,s.AC,s.Speed,s.Initiative,job.name,"Hide stats ▲" if expanded else "All stats ▼"]
+	banner.update_view(result,stages,index)
 	host.layout()
 	if expanded:
 		details(result)
 		button("Close stats",toggle)
 		return
-	var jump = OptionButton.new()
-	jump.custom_minimum_size.y = 54
-	jump.add_theme_font_size_override("font_size",17)
-	for i in stages.size():
-		jump.add_item("%d / %d    %s" % [i+1,stages.size(),stages[i].name])
-	jump.select(index)
-	jump.item_selected.connect(func(i): go(stages[i].id))
-	host.box.add_child(jump)
 	if notice:
 		heading(notice)
-	if stage != "sheet":
-		note("Tap the stats bar for details.")
 	match stage:
 		"rules":
 			heading(rules.pack.name)
-			note("Starter rules · Levels 1–3. Tap a choice to apply it. Use the stage menu to revisit any decision.")
-			for level in range(1,4):
-				card("level",level,"Level " + str(level),job.unlocks.get(str(level),"Starting features"))
+			choices([1,2,3],job)
 		"race","background","class","gear":
-			for entry in rules.options(stage,c):
-				var text = entry.detail
-				if stage == "class":
-					for key in entry.unlocks:
-						text += "\nLevel " + key + " · " + entry.unlocks[key]
-				card(stage,entry.id,entry.name,text)
+			choices(rules.options(stage,c),job)
 		"appearance":
 			note("Cosmetic notes have no effect on your statistics.")
 			field("appearance","Build, hair and distinguishing marks")
@@ -199,12 +214,6 @@ func draw_page():
 					note(key.capitalize() + " · " + c[key])
 	for issue in result.issues:
 		host.label(issue,16,host.GOLD)
-	if stage != "sheet":
-		button("Next  →",go.bind(stages[index+1].id),true)
-	if index:
-		button("←  Previous",go.bind(stages[index-1].id))
-	button("Save draft",save)
-	button("Menu · keep session",host.show_page.bind("Home"))
 
 func details(result):
 	var s = result.stats
@@ -237,3 +246,12 @@ func details(result):
 	heading("Skills")
 	for key in rules.pack.skills:
 		note("%s %+d  ·  %s" % [key,s[key],result.sources[key]])
+
+func card(key,id,title,description):
+	var proposal = c.duplicate(true)
+	proposal[key] = id
+	var change = rules.delta(proposal)
+	button(("✓  " if c[key] == id else "") + title, pick.bind(key,id), c[key] == id)
+	note(description)
+	if change:
+		host.label(change,15,host.GOLD)
