@@ -58,6 +58,11 @@
     {
       "kind": "race",
       "id": "human",
+      "traits": [
+        {"icon":"star","name":"Versatility","text":"All six ability scores increase by 1."},
+        {"icon":"book","name":"Extra language","text":"You know Elvish in addition to Common."}
+      ],
+      "summary": "Adaptable and versatile across all six abilities.",
       "name": "Human",
       "detail": "+1 to all six scores. Common and Elvish.",
       "bonus": [
@@ -77,6 +82,13 @@
     {
       "kind": "race",
       "id": "hill",
+      "traits": [
+        {"icon":"eye","name":"Darkvision","text":"See in darkness up to 60 feet in shades of gray."},
+        {"icon":"shield","name":"Poison resist.","text":"Resist poison damage and gain advantage on saves against poison."},
+        {"icon":"heart","name":"Toughness","text":"Gain one extra hit point per level."},
+        {"icon":"stone","name":"Stonecunning","text":"Double proficiency on History checks about the origin of stonework."}
+      ],
+      "summary": "Darkvision, poison resistance and extra vitality.",
       "name": "Hill dwarf",
       "detail": "+2 CON, +1 WIS, +1 HP per level. Darkvision 60 ft, stonecunning, poison resistance and advantage against poison. Heavy armor never slows you.",
       "bonus": [

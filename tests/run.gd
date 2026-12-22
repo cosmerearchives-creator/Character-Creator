@@ -91,12 +91,30 @@ func run():
 					check(frame.forward.global_position.y >= main.scroll.global_position.y + main.scroll.size.y, "Fixed footer")
 					check(frame.forward.global_position.y + frame.forward.size.y <= viewport.y, "Footer on screen")
 					if step.id != "sheet":
+						var list = frame.stats.get_child(0)
+						check(list.get_child_count() == 14, "Six abilities and five derived stats")
+						for stat_row in list.get_children():
+							check(frame.stats.get_global_rect().encloses(stat_row.get_global_rect()), "No overflow in " + stat_row.get_child(0).text)
 						check(frame.stats.global_position.y + frame.stats.size.y <= main.scroll.global_position.y,"Stats clear of choices")
 					if step.id == "race":
 						var old_region = frame.portrait.texture.region
 						main.box.get_child(0).get_child(1).pressed.emit()
 						check(creator.c.race == "hill" and frame.portrait.texture.region != old_region,"Portrait switches")
-						creator.pick("race","human")
+						var rows = frame.stats.get_child(0)
+						check(rows.get_child(3).get_child(2).text == "(+2)" and rows.get_child(1).get_child(2).text == "", "Only dwarf bonuses shown")
+						check(creator.stage == "race" and frame.steps.get_child(2).disabled,"Wait for Next")
+						var traits = main.box.get_child(1)
+						check(traits.get_child(0).text == "Darkvision","Named traits")
+						traits.get_child(0).pressed.emit()
+						check("60 feet" in main.box.get_child(2).text,"Trait explanation")
+						main.box.get_child(0).get_child(0).pressed.emit()
+						check(creator.stage == "race" and creator.c.race == "human","Switch back without advancing")
+						frame.forward.pressed.emit()
+						check(creator.stage == "appearance","Next advances")
+						frame.back.pressed.emit()
+						rows = frame.stats.get_child(0)
+						for n in range(1,7):
+							check(rows.get_child(n).get_child(2).text == "(+1)", "Human bonuses refresh")
 				creator.toggle()
 				creator.toggle()
 				creator.go("rules")

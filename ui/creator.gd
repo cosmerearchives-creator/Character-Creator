@@ -60,6 +60,50 @@ func multi(key,value,limit):
 	notice = ""
 	pick(key,values)
 
+func race_cards():
+	var row := GridContainer.new()
+	row.columns = 2
+	row.add_theme_constant_override("h_separation",12)
+	host.box.add_child(row)
+	var card_height = clampf(host.scroll.size.y - 111,90,170)
+	for race in rules.options("race",c):
+		var card := Button.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size.y = card_height
+		card.tooltip_text = race.name
+		banner.decorate(card,race.id == c.race)
+		card.draw.connect(banner.draw_card.bind(card,race))
+		card.pressed.connect(select_race.bind(race.id))
+		row.add_child(card)
+	var selected = rules.items[c.race]
+	var strip := HBoxContainer.new()
+	host.box.add_child(strip)
+	var languages = "Languages   ·   " + ", ".join(selected.languages)
+	host.label(languages,14,host.GOLD)
+	var description = host.box.get_child(-1)
+	for trait_data in selected.get("traits",[]):
+		var tile := Button.new()
+		tile.flat = true
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.custom_minimum_size.y = 60
+		tile.text = trait_data.name
+		tile.add_theme_font_size_override("font_size",13)
+		tile.add_theme_color_override("font_color",host.INK)
+		tile.add_theme_constant_override("h_separation",0)
+		var padding := StyleBoxEmpty.new()
+		padding.content_margin_top = 39
+		for state in ["normal","hover","pressed","focus"]:
+			tile.add_theme_stylebox_override(state,padding)
+		tile.draw.connect(banner.draw_trait.bind(tile,trait_data.icon))
+		tile.pressed.connect(func(): description.text = languages if description.text == trait_data.text else trait_data.text)
+		strip.add_child(tile)
+
+func select_race(id):
+	if c.race != id:
+		notice = ""
+		c.race = id
+		refresh()
+
 func choices(entries,job):
 	var key = "level" if stage == "rules" else stage
 	var grid := GridContainer.new()
@@ -74,8 +118,8 @@ func choices(entries,job):
 		b.custom_minimum_size.y = 54
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.text = "Level %d" % id if level else entry.name
-		if stage in ["race","class"]:
-			b.icon = banner.art(id if stage=="race" else c.race,id if stage=="class" else job.id,true)
+		if stage == "class":
+			b.icon = banner.art(c.race,id,true)
 			b.add_theme_constant_override("icon_max_width",56)
 			b.custom_minimum_size.y = 68
 		banner.decorate(b,c[key]==id,16)
@@ -124,7 +168,8 @@ func save():
 	var data = {"schema":1,"id":draft_id,"ruleset":rules.pack.id,"version":rules.pack.version,
 		"name":c.name if c.name.strip_edges() else "Unnamed draft","choices":c,"status":"draft"}
 	if host.storage.save_record(data) == OK:
-		go("sheet")
+		if stage != "race":
+			go("sheet")
 		notice = "Draft saved to this device."
 	else:
 		notice = "Save failed."
@@ -151,7 +196,10 @@ func draw_page():
 		"rules":
 			heading(rules.pack.name)
 			choices([1,2,3],job)
-		"race","background","class","gear":
+		"race":
+			race_cards()
+			return
+		"background","class","gear":
 			choices(rules.options(stage,c),job)
 		"appearance":
 			note("Cosmetic notes have no effect on your statistics.")

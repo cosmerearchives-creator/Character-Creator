@@ -99,6 +99,36 @@ func art(race,job,face := false):
 	texture.filter_clip = true
 	return texture
 
+const TRAITS = preload("res://ui/traits.svg")
+const TRAIT_ICONS = ["eye","shield","heart","stone","star","book"]
+
+func draw_trait(tile,icon):
+	var center = Vector2(round(tile.size.x/2),19)
+	tile.draw_circle(center,18,Color("241b15"))
+	tile.draw_arc(center,18,0,TAU,48,Color("ad844b"),1.3,true)
+	var index = TRAIT_ICONS.find(icon)
+	if index >= 0:
+		tile.draw_texture_rect_region(TRAITS,Rect2(center-Vector2(13,13),Vector2(26,26)),Rect2(index*64,0,64,64))
+
+func draw_card(card: Button, race):
+	var c = owner_ui.c
+	var source: Rect2 = art(race.id,c["class"]).region
+	var w := card.size.x
+	var h := card.size.y
+	var area := Rect2(4,4,w-8,h-36)
+	var width := minf(440,area.size.aspect()*283)
+	var crop := Vector2(width,width/area.size.aspect())
+	var origin := source.position + Vector2(256-width/2,70 if race.id=="hill" else 6)
+	card.draw_texture_rect_region(ART,area,Rect2(origin,crop))
+	var color := GOLD if c.race==race.id else Color("856742")
+	card.draw_line(Vector2(4,h-32),Vector2(w-4,h-32),color)
+	card.draw_string(serif,Vector2(0,h-10),race.name,HORIZONTAL_ALIGNMENT_CENTER,w,19,IVORY)
+	if c.race == race.id:
+		var p := Vector2(w-19,19)
+		card.draw_circle(p,12,Color("20170c"))
+		card.draw_arc(p,12,0,TAU,32,GOLD,1.5,true)
+		card.draw_polyline([p+Vector2(-6,0),p+Vector2(-2,4),p+Vector2(6,-5)],GOLD,2,true)
+
 func update_view(result, stages, index):
 	var ui = owner_ui
 	var c = ui.c
@@ -116,43 +146,87 @@ func update_view(result, stages, index):
 		decorate(b,index == i,13)
 		for state in ["normal","pressed","hover"]:
 			b.get_theme_stylebox(state).content_margin_left = 32
-		b.pressed.connect(ui.go.bind(id))
+		if ui.stage == "race" and i > index:
+			b.disabled = true
+			b.add_theme_stylebox_override("disabled",b.get_theme_stylebox("normal"))
+			b.add_theme_color_override("font_disabled_color",Color("b5a38a"))
+		else:
+			b.pressed.connect(ui.go.bind(id))
 		steps.add_child(b)
 		if index == i:
 			selected = b
 	section.text = "Character Stats" if ui.expanded else TITLES.get(ui.stage,stages[index].name)
 	back.text = "‹  Back" if index or ui.expanded else "‹  Menu"
 	forward.text = "Close stats" if ui.expanded else ("Next   ·   " + SHORT[stages[index+1].id] + "   ›" if index+1 < stages.size() else "Save draft")
+	populate_stats(result)
+	visible = true
+
+func populate_stats(result):
 	for child in stats.get_children():
 		stats.remove_child(child)
 		child.queue_free()
 	var values := VBoxContainer.new()
 	stats.add_child(values)
-	values.set_anchors_and_offsets_preset(PRESET_FULL_RECT,PRESET_MODE_MINSIZE,5)
+	values.set_anchors_and_offsets_preset(PRESET_FULL_RECT,PRESET_MODE_MINSIZE,4)
 	values.mouse_filter = MOUSE_FILTER_IGNORE
 	values.add_theme_constant_override("separation",0)
+	var race: bool = owner_ui.stage == "race"
 	var s = result.stats
-	for key in ["Stats","STR","DEX","CON","INT","WIS","CHA","Defense","HP","AC","Speed","More ›"]:
+	var keys = ["Abilities","STR","DEX","CON","INT","WIS","CHA","Derived","HP","AC","Initiative","Speed","Proficiency","Details"]
+	var names = {"Abilities":"Race bonus" if race else "Abilities","Initiative":"Init","Proficiency":"Prof","Details":"Details  ›"}
+	var icon := 0
+	for key in keys:
 		var row := HBoxContainer.new()
 		row.mouse_filter = MOUSE_FILTER_IGNORE
 		row.size_flags_vertical = SIZE_EXPAND_FILL
+		row.add_theme_constant_override("separation",0)
 		values.add_child(row)
-		var parts = [key]
-		if s.has(key):
-			parts.append(str(s[key]))
+		var header: bool = not s.has(key)
+		row.draw.connect(draw_stat.bind(row,-1 if header else icon))
+		var parts = [names.get(key,key)]
+		if not header:
+			icon += 1
+			parts.append("%+d" % s[key] if key in ["Initiative","Proficiency"] else str(s[key]))
 			if result.mods.has(key):
-				parts.append("%+d" % result.mods[key])
-		for part in parts:
+				var bonus = int(s[key] - owner_ui.c.scores[owner_ui.rules.pack.attributes.find(key)])
+				parts.append(("(%+d)" % bonus if bonus else "") if race else "%+d" % result.mods[key])
+			elif key == "Speed":
+				parts[1] += " ft"
+		for column in parts.size():
 			var line := Label.new()
-			line.text = part
-			line.add_theme_font_size_override("font_size",13 if parts.size() > 1 else 16)
-			if parts.size()==1:
+			line.text = parts[column]
+			line.add_theme_font_size_override("font_size",15 if header else 13)
+			if header:
 				line.add_theme_font_override("font",serif)
-			line.add_theme_color_override("font_color",Color("aede91") if part.begins_with("+") else (GOLD if parts.size()==1 else IVORY))
+			var color := GOLD if header else IVORY
+			if column == 2:
+				color = Color("b5e580") if "+" in line.text else Color("ed9984")
+			line.add_theme_color_override("font_color",color)
 			line.size_flags_horizontal = SIZE_EXPAND_FILL
 			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			if column == 0 and not header:
+				var pad := StyleBoxEmpty.new()
+				pad.content_margin_left = 17
+				line.add_theme_stylebox_override("normal",pad)
+				line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			elif column > 0:
+				line.size_flags_horizontal = SIZE_FILL
+				line.custom_minimum_size.x = (27 if column==2 else 18) if parts.size()==3 else 36
+				line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			row.add_child(line)
-	visible = true
+
+const ICONS = preload("res://ui/stat_icons.svg")
+
+func draw_stat(row,icon):
+	var w = row.size.x
+	var h = row.size.y
+	if icon < 0:
+		row.draw_rect(Rect2(0,0,w,h),Color("281e18"))
+		row.draw_line(Vector2(0,h),Vector2(w,h),Color("a47d48"))
+	else:
+		row.draw_texture_rect_region(ICONS,Rect2(0,round((h-14)/2),14,14),Rect2(icon*48,0,48,48))
+		row.draw_line(Vector2(1,h),Vector2(w-1,h),Color("393331"))
+
 
 func arrange(inset: Vector2, area: Vector2, scroll: ScrollContainer):
 	position = inset
@@ -161,7 +235,7 @@ func arrange(inset: Vector2, area: Vector2, scroll: ScrollContainer):
 	var h := area.y
 	var top := 56.0
 	var compact: bool = owner_ui.expanded or owner_ui.stage == "sheet"
-	var height := 0.0 if compact else clampf(h * 0.45,242,minf(408,w*0.81))
+	var height := 0.0 if compact else clampf(h * 0.45,282,minf(408,maxf(282,w*0.81)))
 	var side := clampf(w * 0.225,82,118)
 	var y := top + height
 	for node in [rail,stats,portrait]:
@@ -174,10 +248,10 @@ func arrange(inset: Vector2, area: Vector2, scroll: ScrollContainer):
 	title.size = Vector2(w-108,48)
 	rail.position = Vector2(0,top)
 	rail.size = Vector2(side,height)
-	stats.position = Vector2(w-side-6,top)
-	stats.size = Vector2(side+6,height)
+	stats.position = Vector2(w-side-18,top)
+	stats.size = Vector2(side+18,height)
 	portrait.position = Vector2(side+2,top)
-	portrait.size = Vector2(w-2*side-10,height)
+	portrait.size = Vector2(w-2*side-22,height)
 	section.position = Vector2(0,y)
 	section.size = Vector2(w,46)
 	scroll.position = inset + Vector2(0,y+46)
