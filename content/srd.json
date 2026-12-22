@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "srd.2014",
+  "name": "D&D 5e (2014)",
+  "version": 1,
+  "requires": [],
+  "stages": [
+    {
+      "id": "rules",
+      "name": "Ruleset & level"
+    },
+    {
+      "id": "race",
+      "name": "Race & subrace"
+    },
+    {
+      "id": "appearance",
+      "name": "Appearance"
+    },
+    {
+      "id": "background",
+      "name": "Background"
+    },
+    {
+      "id": "class",
+      "name": "Class & subclass"
+    },
+    {
+      "id": "scores",
+      "name": "Ability scores"
+    },
+    {
+      "id": "skills",
+      "name": "Skills & proficiencies"
+    },
+    {
+      "id": "features",
+      "name": "Feats & abilities"
+    },
+    {
+      "id": "spells",
+      "name": "Spells"
+    },
+    {
+      "id": "gear",
+      "name": "Equipment"
+    },
+    {
+      "id": "identity",
+      "name": "Identity & story"
+    },
+    {
+      "id": "sheet",
+      "name": "Character sheet"
+    }
+  ],
+  "entries": []
+}
