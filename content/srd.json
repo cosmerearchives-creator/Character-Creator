@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "srd.2014",
   "name": "D&D 5e (2014)",
-  "version": 1,
+  "version": 2,
   "requires": [],
   "stages": [
     {
@@ -54,5 +54,347 @@
       "name": "Character sheet"
     }
   ],
-  "entries": []
+  "entries": [
+    {
+      "kind": "race",
+      "id": "human",
+      "name": "Human",
+      "detail": "+1 to all six scores. Common and Elvish.",
+      "bonus": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "speed": 30,
+      "languages": [
+        "Common",
+        "Elvish"
+      ]
+    },
+    {
+      "kind": "race",
+      "id": "hill",
+      "name": "Hill dwarf",
+      "detail": "+2 CON, +1 WIS, +1 HP per level. Darkvision 60 ft, stonecunning, poison resistance and advantage against poison. Heavy armor never slows you.",
+      "bonus": [
+        0,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "speed": 25,
+      "hp": 1,
+      "languages": [
+        "Common",
+        "Dwarvish"
+      ],
+      "training": "Battleaxe, handaxe, light hammer, warhammer, smith’s tools",
+      "resistance": "Poison"
+    },
+    {
+      "kind": "background",
+      "id": "acolyte",
+      "name": "Acolyte",
+      "detail": "Insight and Religion. Celestial and Infernal. Shelter of the Faithful. Holy symbol, prayer book, incense, vestments, common clothes and 15 gp.",
+      "skills": [
+        "Insight",
+        "Religion"
+      ],
+      "languages": [
+        "Celestial",
+        "Infernal"
+      ]
+    },
+    {
+      "kind": "background",
+      "id": "seeker",
+      "name": "Temple scout",
+      "detail": "Custom background using Shelter of the Faithful and the acolyte kit. Stealth and Survival. Goblin and Orc.",
+      "skills": [
+        "Stealth",
+        "Survival"
+      ],
+      "languages": [
+        "Goblin",
+        "Orc"
+      ]
+    },
+    {
+      "kind": "class",
+      "id": "fighter",
+      "name": "Fighter",
+      "detail": "d10 HP. STR and CON saves. Second Wind restores 1d10 + level HP once per short or long rest.",
+      "die": 10,
+      "saves": [
+        "STR",
+        "CON"
+      ],
+      "skills": [
+        "Acrobatics",
+        "Animal Handling",
+        "Athletics",
+        "History",
+        "Insight",
+        "Intimidation",
+        "Perception",
+        "Survival"
+      ],
+      "training": "All armor, shields, simple and martial weapons",
+      "unlocks": {
+        "2": "Action Surge · one extra action once per short or long rest",
+        "3": "Champion · Improved Critical on weapon rolls of 19 or 20"
+      }
+    },
+    {
+      "kind": "class",
+      "id": "wizard",
+      "name": "Wizard",
+      "detail": "d6 HP. INT and WIS saves. INT spellcasting. Arcane Recovery once daily after a short rest, up to half your level rounded up in slot levels.",
+      "die": 6,
+      "saves": [
+        "INT",
+        "WIS"
+      ],
+      "skills": [
+        "Arcana",
+        "History",
+        "Insight",
+        "Investigation",
+        "Medicine",
+        "Religion"
+      ],
+      "training": "Daggers, darts, slings, quarterstaffs and light crossbows. No armor.",
+      "casting": "INT",
+      "slots": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "unlocks": {
+        "2": "School of Evocation · Evocation Savant and Sculpt Spells"
+      }
+    },
+    {
+      "kind": "style",
+      "id": "defense",
+      "name": "Defense",
+      "detail": "+1 AC in armor.",
+      "owner": "fighter"
+    },
+    {
+      "kind": "style",
+      "id": "dueling",
+      "name": "Dueling",
+      "detail": "+2 damage with a one-handed melee weapon and no other weapon in hand. No benefit to bows or greatswords.",
+      "owner": "fighter"
+    },
+    {
+      "kind": "style",
+      "id": "archery",
+      "name": "Archery",
+      "detail": "+2 to ranged weapon attacks. No benefit to melee.",
+      "owner": "fighter"
+    },
+    {
+      "kind": "gear",
+      "id": "blade",
+      "name": "Longsword & shield",
+      "detail": "Chain mail and shield · AC 18. STR 13 to avoid slowing. Disadvantage on Stealth.",
+      "owner": "fighter",
+      "ability": "STR",
+      "dice": "1d8",
+      "damage": "slashing",
+      "armor": 18
+    },
+    {
+      "kind": "gear",
+      "id": "great",
+      "name": "Greatsword",
+      "detail": "Chain mail · AC 16. STR 13 to avoid slowing. Disadvantage on Stealth.",
+      "owner": "fighter",
+      "ability": "STR",
+      "dice": "2d6",
+      "damage": "slashing",
+      "armor": 16
+    },
+    {
+      "kind": "gear",
+      "id": "bow",
+      "name": "Longbow",
+      "detail": "Leather · AC 11 + DEX. Range 150/600 ft. 20 arrows.",
+      "owner": "fighter",
+      "ability": "DEX",
+      "dice": "1d8",
+      "damage": "piercing",
+      "armor": 11
+    },
+    {
+      "kind": "gear",
+      "id": "staff",
+      "name": "Quarterstaff",
+      "detail": "No armor · AC 10 + DEX. Two-handed grip.",
+      "owner": "wizard",
+      "ability": "STR",
+      "dice": "1d8",
+      "damage": "bludgeoning",
+      "armor": 10
+    },
+    {
+      "kind": "gear",
+      "id": "knife",
+      "name": "Dagger",
+      "detail": "No armor · AC 10 + DEX. Finesse uses higher of STR and DEX.",
+      "owner": "wizard",
+      "ability": "best",
+      "dice": "1d4",
+      "damage": "piercing",
+      "armor": 10
+    },
+    {
+      "kind": "spell",
+      "id": "spell_fire_bolt",
+      "name": "Fire Bolt",
+      "detail": "Cantrip",
+      "tier": 0
+    },
+    {
+      "kind": "spell",
+      "id": "spell_light",
+      "name": "Light",
+      "detail": "Cantrip",
+      "tier": 0
+    },
+    {
+      "kind": "spell",
+      "id": "spell_mage_hand",
+      "name": "Mage Hand",
+      "detail": "Cantrip",
+      "tier": 0
+    },
+    {
+      "kind": "spell",
+      "id": "spell_ray_of_frost",
+      "name": "Ray of Frost",
+      "detail": "Cantrip",
+      "tier": 0
+    },
+    {
+      "kind": "spell",
+      "id": "spell_minor_illusion",
+      "name": "Minor Illusion",
+      "detail": "Cantrip",
+      "tier": 0
+    },
+    {
+      "kind": "spell",
+      "id": "spell_magic_missile",
+      "name": "Magic Missile",
+      "detail": "1st level",
+      "tier": 1
+    },
+    {
+      "kind": "spell",
+      "id": "spell_shield",
+      "name": "Shield",
+      "detail": "1st level",
+      "tier": 1
+    },
+    {
+      "kind": "spell",
+      "id": "spell_sleep",
+      "name": "Sleep",
+      "detail": "1st level",
+      "tier": 1
+    },
+    {
+      "kind": "spell",
+      "id": "spell_detect_magic",
+      "name": "Detect Magic",
+      "detail": "1st level",
+      "tier": 1
+    },
+    {
+      "kind": "spell",
+      "id": "spell_mage_armor",
+      "name": "Mage Armor",
+      "detail": "1st level",
+      "tier": 1
+    },
+    {
+      "kind": "spell",
+      "id": "spell_burning_hands",
+      "name": "Burning Hands",
+      "detail": "1st level",
+      "tier": 1
+    },
+    {
+      "kind": "spell",
+      "id": "spell_identify",
+      "name": "Identify",
+      "detail": "1st level",
+      "tier": 1
+    },
+    {
+      "kind": "spell",
+      "id": "spell_thunderwave",
+      "name": "Thunderwave",
+      "detail": "1st level",
+      "tier": 1
+    },
+    {
+      "kind": "spell",
+      "id": "spell_misty_step",
+      "name": "Misty Step",
+      "detail": "2nd level",
+      "tier": 2
+    },
+    {
+      "kind": "spell",
+      "id": "spell_invisibility",
+      "name": "Invisibility",
+      "detail": "2nd level",
+      "tier": 2
+    }
+  ],
+  "engine": "five_2014",
+  "attributes": [
+    "STR",
+    "DEX",
+    "CON",
+    "INT",
+    "WIS",
+    "CHA"
+  ],
+  "skills": {
+    "Athletics": "STR",
+    "Acrobatics": "DEX",
+    "Sleight of Hand": "DEX",
+    "Stealth": "DEX",
+    "Arcana": "INT",
+    "History": "INT",
+    "Investigation": "INT",
+    "Nature": "INT",
+    "Religion": "INT",
+    "Animal Handling": "WIS",
+    "Insight": "WIS",
+    "Medicine": "WIS",
+    "Perception": "WIS",
+    "Survival": "WIS",
+    "Deception": "CHA",
+    "Intimidation": "CHA",
+    "Performance": "CHA",
+    "Persuasion": "CHA"
+  }
 }

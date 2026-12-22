@@ -7,6 +7,7 @@ const INK := Color("f4efe6")
 const MUTED := Color("b1c1d5")
 var storage = Storage.new()
 var catalog = Catalog.new()
+var creator
 var page := "Home"
 var box := VBoxContainer.new()
 var scroll := ScrollContainer.new()
@@ -36,6 +37,11 @@ func layout():
 			inset += Vector2(safe.position.max(screen - safe.end)) * size / Vector2(screen)
 	scroll.position = inset
 	scroll.size = size - inset * 2
+	if creator and creator.banner.visible:
+		creator.banner.position = inset
+		creator.banner.size = Vector2(scroll.size.x,64)
+		scroll.position.y += 72
+		scroll.size.y -= 72
 	box.custom_minimum_size.x = minf(430, scroll.size.x - 10)
 	queue_redraw()
 
@@ -70,7 +76,7 @@ func label(value: String, font_size := 17, color := MUTED):
 	line.add_theme_color_override("font_color", color)
 	box.add_child(line)
 
-func action(title: String, destination: String, primary := false):
+func action(title: String, destination, primary := false):
 	var button := Button.new()
 	button.text = title
 	button.custom_minimum_size.y = 58
@@ -85,8 +91,9 @@ func action(title: String, destination: String, primary := false):
 			style.bg_color = style.bg_color.darkened(0.18)
 		button.add_theme_stylebox_override(state, style)
 		button.add_theme_color_override("font_" + ("color" if state == "normal" else state + "_color"), Color("101929") if primary else INK)
-	button.pressed.connect(show_page.bind(destination))
+	button.pressed.connect(destination if destination is Callable else show_page.bind(destination))
 	box.add_child(button)
+	return button
 
 func show_page(destination: String):
 	page = destination
@@ -94,6 +101,14 @@ func show_page(destination: String):
 		box.remove_child(node)
 		node.queue_free()
 	scroll.scroll_vertical = 0
+	if creator:
+		creator.banner.hide()
+	layout()
+	if page == "Create Character" and catalog.packs.has("srd.2014"):
+		if not creator:
+			creator = preload("res://ui/creator.gd").new(self,catalog.packs["srd.2014"])
+		creator.draw_page()
+		return
 	var mark := Control.new()
 	mark.custom_minimum_size.y = 84
 	mark.draw.connect(emblem.bind(mark))
@@ -123,6 +138,12 @@ func show_page(destination: String):
 				label(str(record.get("name", "Unnamed")))
 				if not catalog.packs.has(record.get("ruleset")):
 					label("Ruleset unavailable", 15, GOLD)
+				elif record.get("ruleset") == "srd.2014" and preload("res://core/five.gd").new(catalog.packs["srd.2014"]).compatible(record):
+					action("Open draft", open_draft.bind(record))
+				else:
+					label("Unsupported draft version or choices",15,GOLD)
+			action("Start fresh", open_draft.bind({}))
+			label("Opening a draft or starting fresh replaces unsaved changes.",15)
 		"Content Editor":
 			label("LOADED PACKS", 15, GOLD)
 			for pack in catalog.packs.values():
@@ -133,6 +154,7 @@ func show_page(destination: String):
 		"Settings":
 			label("Storage · Local to this device")
 			label("Display · Portrait")
+			label("Includes material adapted from the System Reference Document 5.1 by Wizards of the Coast LLC, https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ . Descriptions condensed and starter choices curated.",14)
 		"Check for Updates":
 			label("Installed version " + ProjectSettings.get_setting("application/config/version"))
 			label("GitHub update checks are planned for Phase 6. No request was sent.")
@@ -141,7 +163,23 @@ func show_page(destination: String):
 
 func _notification(what):
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if page == "Home":
+		if page == "Create Character" and creator and creator.expanded:
+			creator.toggle()
+		elif page == "Home":
 			get_tree().quit()
 		else:
 			show_page("Home")
+
+
+func open_draft(record):
+	if creator:
+		creator.banner.queue_free()
+		creator = null
+	show_page("Create Character")
+	if record and creator:
+		creator.draft_id = record.id
+		creator.c = record.choices.duplicate(true)
+		creator.c.level = int(creator.c.level)
+		creator.c.scores = creator.c.scores.map(func(n): return int(n))
+		creator.rules.c = creator.c
+		creator.go("sheet")

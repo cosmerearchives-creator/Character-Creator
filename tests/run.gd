@@ -44,6 +44,27 @@ func run():
 			DirAccess.remove_absolute(dir + "/" + filename)
 		DirAccess.remove_absolute(dir)
 	DirAccess.remove_absolute(store.root)
+	var rules = preload("res://core/five.gd").new(catalog.packs["srd.2014"])
+	var c = rules.c
+	var stats = rules.calculate(c).stats
+	check(stats.HP == 12 and stats.AC == 19 and stats.Attack == 5 and stats.Damage == 3,"Fighter defaults")
+	c.race = "hill"
+	c.level = 3
+	c.skills = ["Athletics","Perception"]
+	c.name = "Tara"
+	stats = rules.calculate(c).stats
+	check(stats.HP == 31 and stats.Passive == 12 and stats["CHA save"] == -1,"Dwarf progression")
+	check(rules.calculate(c).issues.is_empty() and rules.stages().size() == 11,"Complete fighter")
+	c["class"] = "wizard"
+	check(not rules.calculate(c).stats.has("Attack") and rules.stages().size() == 12,"Invalid gear")
+	c.gear = "knife"
+	c.skills = ["Arcana","History"]
+	c.cantrips = ["spell_light","spell_fire_bolt","spell_mage_hand"]
+	c.prepared = ["spell_misty_step","spell_sleep","spell_shield","spell_identify"]
+	stats = rules.calculate(c).stats
+	check(stats["Save DC"] == 11 and stats.Prepared == 4 and rules.calculate(c).issues.is_empty(),"Wizard")
+	c.level = 1
+	check(rules.calculate(c).issues.size() == 3,"Lost spell access")
 	var main = load("res://ui/main.tscn").instantiate()
 	main.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	root.add_child(main)
@@ -58,7 +79,32 @@ func run():
 			var title = button.text
 			button.pressed.emit()
 			check(main.page == title, "Navigate " + title)
+			if index == 4:
+				var creator = main.creator
+				creator.pick("class","wizard")
+				for step in creator.rules.stages():
+					creator.go(step.id)
+					await process_frame
+					await process_frame
+					check(main.box.size.x <= main.scroll.size.x, "Fit " + step.id)
+				creator.toggle()
+				creator.toggle()
+				creator.go("rules")
 			main.box.get_child(-1).pressed.emit()
 			check(main.page == "Home", "Return")
-	print("Foundation checks completed. Failures = ", failures)
+	main.storage = store
+	store.prepare()
+	main.creator.c.name = "Test hero"
+	main.creator.save()
+	main.show_page("Character Library")
+	var open = main.box.get_children().filter(func(n): return n is Button and n.text == "Open draft")
+	check(open.size() == 1, "Draft accepted")
+	if open.size():
+		open[0].pressed.emit()
+		check(main.creator.stage == "sheet" and main.creator.c.name == "Test hero","Reopen saved choices")
+	for filename in DirAccess.get_files_at(store.root + "/characters"):
+		DirAccess.remove_absolute(store.root + "/characters/" + filename)
+	for suffix in ["/characters","/packs",""]:
+		DirAccess.remove_absolute(store.root + suffix)
+	print("Creator checks completed. Failures = ", failures)
 	quit(failures)

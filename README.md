@@ -2,7 +2,13 @@
 
 An offline fantasy character creator for portrait Android phones. No combat or world simulation.
 
-## Phase 1
+## Android alpha 2
+
+Start with Create Character. Tap a choice to apply it, use the stage dropdown to move freely, and expand the pinned bar for details. Save draft writes the active character. Open drafts or start fresh in Character Library. Save first to retain changes.
+
+The 2014 starter supports levels 1–3, human or hill dwarf, two backgrounds, fighter and wizard, fixed average HP, standard array swaps, class skills, preset gear and prepared spells from a fixed book. Appearance is text only. No persistent effects from active spells are assumed.
+
+## Setup
 
 Open project.godot in Godot 4.5.1 with its Android templates, JDK 17 and Android SDK 35 configured. The single-column menu supports scrolling, display cutouts and Android Back. The editor preview uses 400 × 720 logical units. Only Android is configured for export.
 
@@ -19,7 +25,7 @@ The tests use temporary user data and exercise file replacement, path validation
 ## Data boundaries
 
 - core/catalog.gd loads bundled content/*.json first, then user://profiles/packs/*.json. Built-ins win collisions. Pack IDs use dot-separated alphanumeric or underscore segments. Dependencies must load first. Cycles and missing dependencies appear in Content Editor.
-- See content/srd.json for the version 1 manifest. Each pack has a positive integer version, name, id, requires (pack IDs), stages and entries. Stages have id and name. Entries also require kind. IDs must be unique across both lists in a pack. Empty stages allow add-on packs. The 2014 manifest defines stage order only. No SRD game text or mechanics are bundled yet.
+- See content/srd.json for the version 1 manifest. Each pack has a positive integer version, name, id, requires (pack IDs), stages and entries. Stages have id and name. Entries also require kind. IDs must be unique across both lists in a pack. Empty stages allow add-on packs. The 2014 pack declares attributes, skill mappings and typed entries. core/five.gd calculates the derived statistics and validates draft compatibility. ui/creator.gd manages the active session. Spellbook order determines unlocks.
 - core/storage.gd writes one JSON file per character under user://profiles/characters using a checked temporary file before replacement. Example draft follows. Keep IDs stable across edits. Missing rulesets do not delete drafts. App updates must preserve the application ID and signing key. Uninstalling can remove local data.
 
 ```json
@@ -28,10 +34,10 @@ The tests use temporary user data and exercise file replacement, path validation
 
 ## Remaining work
 
-2. Implement the SRD rules module, attribution, entry schemas, prerequisites, choice previews, live statistics and calculation tests. Keep mechanics outside UI scripts.
+2. Expand classes, levels, spell descriptions, choices, previews and content validation.
 3. Add the character sheet, library editing, import, export and printing.
 4. Build the pack editor, reference validation and migrations.
 5. Add modular 3D preview and appearance options.
 6. Test on Android hardware, automate signed APK builds and implement optional GitHub release checks.
 
-Current screens show installed packs, local records and status. Creation, editing and update downloads are unavailable in this foundation build.
+Includes material adapted from the System Reference Document 5.1 by Wizards of the Coast LLC, https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ . Descriptions condensed and starter choices curated.
