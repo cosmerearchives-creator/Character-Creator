@@ -8,7 +8,7 @@ Adds levels 1 to 20, illustrated race, background and class cards, three paths p
 
 ## Android alpha 8
 
-Choose Body in Appearance for practical or fantasy male and female builds. Outfit offers class-compatible clothing and armor and a toggle for the signature class weapon. Colors adjusts hair and cloth. Head includes skin tone. Visual choices never grant equipment bonuses. The nine races use standard, broad, stocky or small proportions. The twelve classes use one signature weapon each, independent of gear and subclass.
+Use Body style on the portrait for practical or fantasy male and female builds. Appearance > Layers holds fitted garments. Use − and + above the stats to adjust level, or Review > Level for progression details. Outfit offers class-compatible clothing and armor and a toggle for the signature class weapon. Colors adjusts hair and cloth. Head includes skin tone. Visual choices never grant equipment bonuses. The nine races use standard, broad, stocky or small proportions. The twelve classes use one signature weapon each, independent of gear and subclass.
 
 The four generated outfit atlases contain 16 fitted costume illustrations including limbs. ui/sets.gd defines crop bounds, neck and grip anchors, class limits and race scaling. ui/avatar.gd combines them with heads, dyes and a separate weapon layer. Fit and suit IDs are optional under choices.look. Missing choices use defaults. The original Leather and Phoenix Plate overlays remain available for compatible fits. Class accessories, individual equipment layers and bespoke silhouettes for each nonhuman race are future work.
 

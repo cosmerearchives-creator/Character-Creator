@@ -14,7 +14,7 @@ func _init(controller):
 	add_child(tabs)
 	add_child(content)
 	content.add_theme_constant_override("separation",8)
-	for title in ["Head","Outfit","Colors","Body"]:
+	for title in ["Head","Outfit","Colors","Layers"]:
 		var b = button(tabs,title,show_tab.bind(tabs.get_child_count()))
 		b.size_flags_stretch_ratio = 1.0
 	show_tab(ui.look_tab)
@@ -105,14 +105,6 @@ func show_tab(index):
 						continue
 					var b = button(row,Avatar.LAYERS[value],select.bind("suit",value))
 					choices.append([b,"suit",value])
-				for style in ["practical","fantasy"]:
-					var pair = HBoxContainer.new()
-					content.add_child(pair)
-					content.move_child(pair,0 if style=="practical" else 1)
-					for sex in ["m","f"]:
-						var id = style+"_"+sex
-						var title = style.capitalize()+(" male" if sex=="m" else " female")
-						choices.append([button(pair,title,change_fit.bind(id)),"fit",id])
 				if row.get_child_count()==1:
 					caption(content,"Choose armor under Outfit")
 				else:
@@ -126,13 +118,6 @@ func toggle_weapon():
 	ui.c.show_weapon = not ui.c.get("show_weapon",true)
 	ui.banner.avatar.apply(ui.c)
 	show_tab(1)
-
-func change_fit(id):
-	var resolved = Avatar.resolve(ui.c)
-	if resolved.suit not in Avatar.Sets.ART and (resolved.fit != id or not resolved.suit in Avatar.LAYERS):
-		select("suit","base")
-	select("fit",id)
-	show_tab(3)
 
 func swatches(key,values):
 	var row = HBoxContainer.new()

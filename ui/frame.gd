@@ -10,6 +10,11 @@ var rail := ScrollContainer.new()
 var steps := VBoxContainer.new()
 var portrait := TextureRect.new()
 var avatar = preload("res://ui/avatar.gd").new()
+var level_bar := HBoxContainer.new()
+var level_label := Label.new()
+var body_button := Button.new()
+var styles := VBoxContainer.new()
+const BODY_NAMES = {"practical_m":"Practical male","practical_f":"Practical female","fantasy_m":"Fantasy male","fantasy_f":"Fantasy female"}
 var stats := Button.new()
 var title := Label.new()
 var arrows := []
@@ -46,7 +51,7 @@ func _init(controller):
 	owner_ui = controller
 	serif.font_names = ["Georgia","Noto Serif","Times New Roman","serif"]
 	mouse_filter = MOUSE_FILTER_IGNORE
-	for node in [portrait,rail,stats,title,section,menu,save,back,forward]:
+	for node in [portrait,rail,stats,level_bar,title,section,menu,save,back,forward]:
 		add_child(node)
 	for direction in [-1,1]:
 		var arrow = Button.new()
@@ -60,6 +65,34 @@ func _init(controller):
 	portrait.stretch_mode = TextureRect.STRETCH_SCALE
 	portrait.add_child(avatar)
 	avatar.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	portrait.add_child(body_button)
+	body_button.text = "Body style  ▴"
+	decorate(body_button,false,14)
+	body_button.pressed.connect(toggle_styles)
+	portrait.add_child(styles)
+	styles.z_index = 5
+	styles.hide()
+	for id in BODY_NAMES:
+		var option := Button.new()
+		option.text = BODY_NAMES[id]
+		option.custom_minimum_size.y = 48
+		option.pressed.connect(change_fit.bind(id))
+		styles.add_child(option)
+	level_bar.add_theme_constant_override("separation",0)
+	for delta in [-1,1]:
+		var step := Button.new()
+		step.text = "−" if delta<0 else "+"
+		step.size_flags_horizontal = SIZE_EXPAND_FILL
+		decorate(step,false,22)
+		step.pressed.connect(adjust_level.bind(delta))
+		level_bar.add_child(step)
+		if delta<0:
+			level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			level_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			level_label.custom_minimum_size.x = 34
+			level_label.add_theme_font_size_override("font_size",13)
+			level_label.add_theme_color_override("font_color",GOLD)
+			level_bar.add_child(level_label)
 	rail.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	rail.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	steps.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -82,6 +115,35 @@ func _init(controller):
 	stats.pressed.connect(controller.toggle)
 	back.pressed.connect(move.bind(-1))
 	forward.pressed.connect(move.bind(1))
+
+func adjust_level(delta):
+	var ui = owner_ui
+	ui.c.level = clampi(ui.c.level+delta,1,int(ui.rules.pack.max_level))
+	if ui.stage=="features" and ui.host.box.get_child_count():
+		var panel = ui.host.box.get_child(-1)
+		if panel.get("tab") != null:
+			ui.feature_tab = panel.tab
+	ui.notice = ""
+	ui.refresh(true)
+
+func toggle_styles():
+	styles.visible = not styles.visible
+	body_button.text = "Close  ×" if styles.visible else "Body style  ▴"
+	for option in styles.get_children():
+		decorate(option,option.text==BODY_NAMES[avatar.look.fit],14)
+
+func change_fit(id):
+	var c = owner_ui.c
+	var data = c.look.duplicate() if c.get("look") is Dictionary else {}
+	if data.get("suit","") in avatar.GARMENT_FIT and avatar.GARMENT_FIT[data.suit]!=id:
+		data.suit = "base"
+	data.fit = id
+	c.look = data
+	avatar.apply(c)
+	if styles.visible:
+		toggle_styles()
+	if owner_ui.stage=="appearance":
+		owner_ui.host.box.get_child(-1).show_tab(owner_ui.look_tab)
 
 func move(direction):
 	var ui = owner_ui
@@ -175,6 +237,11 @@ func draw_card(card: Button, entry):
 func update_view(result, stages, index):
 	var ui = owner_ui
 	var c = ui.c
+	if styles.visible:
+		toggle_styles()
+	level_label.text = "Lv\n%d" % c.level
+	level_bar.get_child(0).disabled = c.level<=1
+	level_bar.get_child(2).disabled = c.level>=ui.rules.pack.max_level
 	portrait.texture = avatar.HALL
 	avatar.apply(c)
 	for child in steps.get_children():
@@ -218,7 +285,7 @@ func populate_stats(result):
 	values.add_theme_constant_override("separation",0)
 	var race: bool = owner_ui.stage == "race"
 	var s = result.stats
-	var keys = ["Abilities","STR","DEX","CON","INT","WIS","CHA","Derived","HP","AC","Initiative","Speed","Proficiency","Details"]
+	var keys = ["Abilities","STR","DEX","CON","INT","WIS","CHA","HP","AC","Initiative","Speed","Proficiency","Details"]
 	var names = {"Abilities":"Race bonus" if race else "Abilities","Initiative":"Init","Proficiency":"Prof","Details":"Details  ›"}
 	var icon := 0
 	for key in keys:
@@ -244,7 +311,7 @@ func populate_stats(result):
 		for column in parts.size():
 			var line := Label.new()
 			line.text = parts[column]
-			line.add_theme_font_size_override("font_size",15 if header else 13)
+			line.add_theme_font_size_override("font_size",13 if header else 12)
 			if header:
 				line.add_theme_font_override("font",serif)
 			var color := GOLD if header else IVORY
@@ -287,7 +354,7 @@ func arrange(inset: Vector2, area: Vector2, scroll: ScrollContainer):
 	var height := 0.0 if compact else clampf(h * 0.45,282,minf(408,maxf(282,w*0.81)))
 	var side := clampf(w * 0.225,82,118)
 	var y := top + height
-	for node in [rail,stats,portrait]:
+	for node in [rail,stats,portrait,level_bar]:
 		node.visible = not compact
 	menu.position = Vector2.ZERO
 	save.position = Vector2(w-54,0)
@@ -297,10 +364,16 @@ func arrange(inset: Vector2, area: Vector2, scroll: ScrollContainer):
 	title.size = Vector2(w-108,48)
 	rail.position = Vector2(0,top)
 	rail.size = Vector2(side,height)
-	stats.position = Vector2(w-side-18,top)
-	stats.size = Vector2(side+18,height)
+	level_bar.position = Vector2(w-side-18,top)
+	level_bar.size = Vector2(side+18,44)
+	stats.position = level_bar.position+Vector2(0,46)
+	stats.size = Vector2(side+18,maxf(0,height-46))
 	portrait.position = Vector2(side+2,top)
-	portrait.size = Vector2(w-2*side-22,height)
+	portrait.size = Vector2(w-2*side-22,maxf(0,height-44))
+	body_button.position = Vector2(0,height-44)
+	body_button.size = Vector2(portrait.size.x,44)
+	styles.position = Vector2(0,height-252)
+	styles.size = Vector2(portrait.size.x,204)
 	section.position = Vector2(0,y)
 	section.size = Vector2(w,46)
 	for arrow in arrows:

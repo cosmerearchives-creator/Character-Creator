@@ -125,6 +125,16 @@ func check_looks(main):
 	ui.go("appearance")
 	for i in 4:
 		await process_frame
+	var start_level = ui.c.level
+	var delta = -1 if start_level==20 else 1
+	await tap_card(ui.banner.level_bar.get_child(1+delta))
+	check(ui.c.level==start_level+delta and ui.stage=="appearance","Adjust level in place")
+	await tap_card(ui.banner.level_bar.get_child(1-delta))
+	check(ui.c.level==start_level,"Restore level")
+	await tap_card(ui.banner.body_button)
+	check(ui.banner.styles.visible,"Open portrait styles")
+	await tap_card(ui.banner.styles.get_child(1))
+	check(not ui.banner.styles.visible and ui.banner.avatar.look.fit=="practical_f","Choose portrait style")
 	var wardrobe = main.box.get_child(0)
 	await tap_card(wardrobe.choices[0][0])
 	check(ui.banner.avatar.look.head == "crop","Head switch")
@@ -165,7 +175,8 @@ func check_looks(main):
 	ui.c.race = "human"
 	var regions = []
 	for id in avatar.FITS:
-		wardrobe.change_fit(id)
+		ui.banner.body_button.pressed.emit()
+		ui.banner.styles.get_child(ui.banner.BODY_NAMES.keys().find(id)).pressed.emit()
 		check(avatar.look.fit==id and avatar.look.suit=="base","Select "+id)
 		check(avatar.body.region_rect not in regions,"Distinct body "+id)
 		regions.append(avatar.body.region_rect)
@@ -772,7 +783,7 @@ func check_view(main,viewport):
 				check(frame.forward.global_position.y + frame.forward.size.y <= viewport.y, "Footer on screen")
 				if step.id != "sheet":
 					var list = frame.stats.get_child(0)
-					check(list.get_child_count() == 14, "Six abilities and five derived stats")
+					check(list.get_child_count() == 13, "Six abilities and five derived stats")
 					for stat_row in list.get_children():
 						check(frame.stats.get_global_rect().encloses(stat_row.get_global_rect()), "No overflow in " + stat_row.get_child(0).text)
 					check(frame.stats.global_position.y + frame.stats.size.y <= main.scroll.global_position.y,"Stats clear of choices")
