@@ -116,6 +116,93 @@ func check_choices(main):
 
 const Heroes = preload("res://core/heroes.gd")
 
+func check_looks(main):
+	var ui = main.creator
+	var previous = ui.c.duplicate(true)
+	ui.c["class"]="paladin"
+	ui.c.race="human"
+	var stats = ui.rules.calculate(ui.c).stats
+	ui.go("appearance")
+	for i in 4:
+		await process_frame
+	var wardrobe = main.box.get_child(0)
+	await tap_card(wardrobe.choices[0][0])
+	check(ui.banner.avatar.look.head == "crop","Head switch")
+	wardrobe.show_tab(1)
+	wardrobe.select("suit","mystic")
+	wardrobe.show_tab(2)
+	wardrobe.select("hair","frost")
+	wardrobe.select("cloth","pine")
+	wardrobe.select("skin","bronze")
+	wardrobe.show_tab(3)
+	var avatar = ui.banner.avatar
+	var race_before = ui.c.race
+	ui.c.race = "human"
+	wardrobe.show_tab(3)
+	wardrobe.choices[0][0].pressed.emit()
+	check(not avatar.tunic.visible and avatar.body.texture==avatar.BODIES,"Base only")
+	wardrobe.choices[1][0].pressed.emit()
+	var placement = avatar.tunic.transform
+	for id in ["human","high","half_elf","tiefling"]:
+		ui.c.race = id
+		avatar.apply(ui.c)
+		check(avatar.tunic.visible and avatar.tunic.transform==placement and avatar.body.texture==avatar.BODIES,"Shared garment "+id)
+		check(avatar.features[0].visible==(id!="human"),"Race features "+id)
+		check(avatar.look.skin=="bronze" and avatar.look.cloth=="pine","Independent colors")
+	ui.c.race = "hill"
+	avatar.apply(ui.c)
+	check(avatar.tunic.visible and avatar.tunic.scale.y<0.81,"Stocky fit")
+	ui.c.race = race_before
+	avatar.apply(ui.c)
+	var expected = ui.c.look.duplicate(true)
+	check(ui.rules.calculate(ui.c).stats == stats,"Looks are cosmetic")
+	var record = Heroes.make(ui.rules,ui.draft_id,"draft")
+	var imported = Heroes.decode(JSON.stringify(record),ui.rules.pack)
+	check(imported.choices.look == expected and expected.suit=="ranger","Preserve look through JSON")
+	imported.choices.race = "high"
+	avatar.apply(imported.choices)
+	check(avatar.tunic.visible and avatar.look==expected,"Restore armor after fallback")
+	ui.c.race = "human"
+	var regions = []
+	for id in avatar.FITS:
+		wardrobe.change_fit(id)
+		check(avatar.look.fit==id and avatar.look.suit=="base","Select "+id)
+		check(avatar.body.region_rect not in regions,"Distinct body "+id)
+		regions.append(avatar.body.region_rect)
+		check(wardrobe.choices.any(func(entry):return entry[2]=="phoenix") == (id=="fantasy_f"),"Plate fit "+id)
+	wardrobe.select("suit","phoenix")
+	var saved_plate = Heroes.make(ui.rules,ui.draft_id,"draft")
+	var restored = Heroes.decode(JSON.stringify(saved_plate),ui.rules.pack)
+	check(restored.choices.look.fit=="fantasy_f" and restored.choices.look.suit=="phoenix","Plate fit saved")
+	ui.c.race = "high"
+	for job in ui.rules.options("class",ui.c):
+		ui.c["class"] = job.id
+		avatar.apply(ui.c)
+		check(avatar.phoenix.visible == (job.id=="paladin"),"Phoenix restriction "+job.id)
+	ui.c["class"] = "paladin"
+	avatar.apply(ui.c)
+	check(avatar.phoenix.visible and not avatar.tunic.visible,"Plate restored after class change")
+	for id in avatar.STANDARD_FEATURES:
+		ui.c.race = id
+		for fit in avatar.FITS:
+			ui.c.look.fit = fit
+			for tier in avatar.Sets.ART:
+				ui.c.look.suit = tier
+				avatar.apply(ui.c)
+				check(avatar.body.texture==avatar.Sets.ART[tier][0] and avatar.look.fit==fit,"Outfit "+id+fit+tier)
+	for job in ui.rules.options("class",ui.c):
+		ui.c["class"]=job.id
+		avatar.apply(ui.c)
+		check(avatar.weapon.visible and avatar.allowed(avatar.look.suit,job.id),"Class fit and weapon "+job.name)
+	wardrobe.toggle_weapon()
+	check(not avatar.weapon.visible,"Hide class weapon")
+	imported.choices.look.head = "unknown"
+	check(ui.banner.avatar.resolve(imported.choices).head != "unknown","Unknown art fallback")
+	ui.c.clear()
+	ui.c.merge(previous)
+	ui.look_tab = 0
+	ui.go("race")
+
 func check_library(main,store):
 	var ui = main.creator
 	var pack = ui.rules.pack
@@ -128,6 +215,33 @@ func check_library(main,store):
 		var imported = Heroes.decode(JSON.stringify(sample),pack)
 		check(imported.id != sample.id and imported.status == "complete","Import fresh id")
 		check(Heroes.restore(imported,pack).calculate(imported.choices).issues.is_empty(),"Restore generated build")
+	var study = preload("res://core/five.gd").new(pack)
+	check(study.options("race",study.c).size()==9 and study.options("class",study.c).size()==12,"Roster")
+	for job in study.options("class",study.c):
+		for race in study.options("race",study.c):
+			for level in [1,2,3]:
+				study.c["class"] = job.id
+				study.c.race = race.id
+				study.c.level = level
+				for key in ["background","gear","skills","spells","identity"]:
+					Heroes.roll(study,key)
+				var result = study.calculate(study.c)
+				check(result.issues.is_empty(),job.name+" "+race.name+" "+str(result.issues))
+				var record = Heroes.make(study,"hero_test","complete")
+				check(Heroes.restore(record,pack)!=null,"Restore "+job.name)
+				check(Heroes.sections(study).has("Spells")==study.casting(study.c),"Spell tab")
+	study.c.level = 1
+	study.c.race = "high"
+	study.c.background = "acolyte"
+	study.c["class"] = "rogue"
+	check(study.skill_count(study.c)==4 and "Perception" not in study.skills_for(study.c),"Rogue and elf skills")
+	study.c["class"] = "paladin"
+	check(not study.casting(study.c),"No first level paladin spells")
+	study.c.level = 2
+	check(study.casting(study.c) and study.cantrip_count(study.c)==0,"Paladin spell unlock")
+	study.c["class"] = "sorcerer"
+	study.c.cantrips = ["spell_eldritch_blast","spell_mage_hand","spell_light","spell_fire_bolt"]
+	check("Replace Eldritch Blast." in study.calculate(study.c).issues,"Class spell restrictions")
 	var old = Heroes.make(ui.rules,ui.draft_id,"draft")
 	old.erase("modified")
 	check(Heroes.restore(old,pack) != null,"Alpha 6 save")
@@ -295,11 +409,15 @@ func run():
 							await tap_card(cards.get_child(target))
 							check(creator.stage == "race" and creator.c.race == ["human","hill"][target],"Hit test race card " + str(target))
 							check(is_instance_valid(original_cards) and original_cards == main.box.get_child(0),"Keep the race picker mounted")
-							for card in main.box.get_child(0).get_children():
+							for card in main.box.get_child(0).get_children().slice(0,2):
 								check(card.is_visible_in_tree() and not card.disabled and main.scroll.get_global_rect().encloses(card.get_global_rect()),"Both cards remain available")
-						var old_region = frame.portrait.texture.region
+						await tap_card(frame.arrows[1])
+						await tap_card(original_cards.get_child(2))
+						check(creator.c.race == "high" and creator.stage=="race","Browse next pair")
+						await tap_card(frame.arrows[0])
+						var old_region = frame.avatar.head.region_rect
 						main.box.get_child(0).get_child(1).pressed.emit()
-						check(creator.c.race == "hill" and frame.portrait.texture.region != old_region,"Portrait switches")
+						check(creator.c.race == "hill" and frame.avatar.head.region_rect != old_region,"Portrait switches")
 						var rows = frame.stats.get_child(0)
 						check(rows.get_child(3).get_child(2).text == "(+2)" and rows.get_child(1).get_child(2).text == "", "Only dwarf bonuses shown")
 						check(creator.stage == "race" and frame.steps.get_child(1).disabled,"Wait for Next")
@@ -358,6 +476,7 @@ func run():
 				main.box.get_child(-1).pressed.emit()
 			check(main.page == "Home", "Return")
 	await check_choices(main)
+	await check_looks(main)
 	var editor = main.creator
 	var pack_data = editor.rules.pack
 	for i in 3:
@@ -369,12 +488,13 @@ func run():
 	editor.go("background")
 	await process_frame
 	await process_frame
-	var pager = main.box.get_child(1)
-	await tap_card(pager.get_child(0))
-	check(editor.page_index == 2 and editor.c.background == "seeker","Browse without selecting")
-	await tap_card(main.box.get_child(0).get_child(4))
+	var pager = editor.banner.arrows
+	var last = editor.option_buttons.size()-1
+	await tap_card(pager[0])
+	check(editor.page_index == floori(last/2.0) and editor.c.background == "seeker","Browse without selecting")
+	await tap_card(main.box.get_child(0).get_child(last))
 	check(editor.c.background == "test_2","Choose from partial last page")
-	await tap_card(pager.get_child(2))
+	await tap_card(pager[1])
 	check(editor.page_index == 0,"Wrap to first page")
 	await tap_card(main.box.get_child(0).get_child(0))
 	check(editor.c.background == "acolyte","Return to original catalog")

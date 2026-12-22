@@ -66,10 +66,9 @@ func header():
 	add_child(panel)
 	var row = HBoxContainer.new()
 	panel.add_child(row)
-	var art = TextureRect.new()
-	art.texture = ui.banner.art(c.race,c["class"],true)
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var art = preload("res://ui/avatar.gd").new()
+	art.bust = true
+	art.apply(c)
 	art.custom_minimum_size = Vector2(104,116)
 	row.add_child(art)
 	var lines = VBoxContainer.new()
@@ -196,7 +195,10 @@ func review(index):
 
 func roll_menu():
 	var keys = ["race","background","class","scores","skills","gear","identity"]
-	keys.append("spells" if c["class"]=="wizard" else "style")
+	if ui.rules.casting(c):
+		keys.append("spells")
+	elif c["class"]=="fighter":
+		keys.append("style")
 	choose(0)
 	text_line(body,"Replace one category. Review other choices after rolling.",15,true)
 	var row = HBoxContainer.new()

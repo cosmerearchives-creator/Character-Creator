@@ -34,13 +34,13 @@ static func roll(rules,category):
 	if all or category == "skills":
 		var skills = rules.skills_for(c)
 		skills.shuffle()
-		c.skills = skills.slice(0,2)
-	if (all or category == "spells") and rules.items[c["class"]].has("casting"):
+		c.skills = skills.slice(0,rules.skill_count(c))
+	if (all or category == "spells") and rules.casting(c):
 		var cantrips = rules.options("spell",c).filter(func(e):return e.tier == 0)
 		var book = rules.book(c.level)
 		cantrips.shuffle()
 		book.shuffle()
-		c.cantrips = cantrips.slice(0,3).map(func(e):return e.id)
+		c.cantrips = cantrips.slice(0,rules.cantrip_count(c)).map(func(e):return e.id)
 		c.prepared = book.slice(0,rules.calculate(c).stats.Prepared).map(func(e):return e.id)
 	if all or category == "identity":
 		for key in BIO:
@@ -63,7 +63,7 @@ static func restore(record,pack):
 	for key in BIO:
 		if c.get(key,"").length() > 12000:
 			return null
-	if c.skills.size() > 2 or c.cantrips.size() > 3:
+	if c.skills.size() > 4 or c.cantrips.size() > 4:
 		return null
 	rules.c = c.duplicate(true)
 	rules.c.level = int(c.level)
@@ -94,7 +94,7 @@ static func sections(rules):
 		"HP %d   ·   AC %d   ·   Speed %d ft" % [s.HP,s.AC,s.Speed],
 		"Initiative %+d   ·   Proficiency %+d" % [s.Initiative,s.Proficiency],
 		"Passive perception %d   ·   Carry %d lb" % [s.Passive,s.Capacity],
-		"Languages · " + ", ".join(race.languages + origin.languages)]
+		"Languages · " + ", ".join(rules.languages(c))]
 	groups["Attributes"] = []
 	for key in rules.pack.attributes:
 		groups.Attributes.append("%s   %d (%+d)     Save %+d%s" % [key,s[key],r.mods[key],s[key+" save"],"  •" if key in job.saves else ""])
@@ -109,11 +109,14 @@ static func sections(rules):
 	if s.has("Attack"):
 		var gear = rules.items[c.gear]
 		groups.Equipment = [gear.name,"Attack %+d   ·   %s" % [s.Attack,r.damage],gear.detail]
-	if job.has("casting"):
+	if rules.casting(c):
 		groups.Spells = ["Attack %+d   ·   Save DC %d" % [s["Spell attack"],s["Save DC"]],"Slots by tier · " + str(job.slots[c.level-1])]
 		for key in ["cantrips","prepared"]:
-			groups.Spells.append(key.capitalize() + " · " + ", ".join(c[key].map(func(id):return rules.items[id].name)))
-		groups.Spells.append("Spellbook · " + ", ".join(rules.book(c.level).map(func(entry):return entry.name)))
+			if key == "cantrips" and not rules.cantrip_count(c):
+				continue
+			groups.Spells.append(("Cantrips" if key=="cantrips" else rules.spell_label(c)) + " · " + ", ".join(c[key].map(func(id):return rules.items[id].name)))
+		if job.id == "wizard":
+			groups.Spells.append("Spellbook · " + ", ".join(rules.book(c.level).map(func(entry):return entry.name)))
 	groups.Story = []
 	for key in BIO.slice(1):
 		if c.get(key,"").strip_edges():

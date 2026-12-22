@@ -377,7 +377,11 @@
       "detail": "Cantrip",
       "tier": 0,
       "icon": 5,
-      "summary": "Hurl a spark of fire at a distant target."
+      "summary": "Hurl a spark of fire at a distant target.",
+      "classes": [
+        "wizard",
+        "sorcerer"
+      ]
     },
     {
       "kind": "spell",
@@ -386,7 +390,13 @@
       "detail": "Cantrip",
       "tier": 0,
       "icon": 6,
-      "summary": "Make an object shine like a torch."
+      "summary": "Make an object shine like a torch.",
+      "classes": [
+        "wizard",
+        "bard",
+        "sorcerer",
+        "cleric"
+      ]
     },
     {
       "kind": "spell",
@@ -395,7 +405,13 @@
       "detail": "Cantrip",
       "tier": 0,
       "icon": 19,
-      "summary": "Move small objects with a floating spectral hand."
+      "summary": "Move small objects with a floating spectral hand.",
+      "classes": [
+        "wizard",
+        "bard",
+        "sorcerer",
+        "warlock"
+      ]
     },
     {
       "kind": "spell",
@@ -404,7 +420,11 @@
       "detail": "Cantrip",
       "tier": 0,
       "icon": 7,
-      "summary": "A chilling beam slows its target."
+      "summary": "A chilling beam slows its target.",
+      "classes": [
+        "wizard",
+        "sorcerer"
+      ]
     },
     {
       "kind": "spell",
@@ -413,7 +433,13 @@
       "detail": "Cantrip",
       "tier": 0,
       "icon": 17,
-      "summary": "Create a brief sound or an image of an object."
+      "summary": "Create a brief sound or an image of an object.",
+      "classes": [
+        "wizard",
+        "bard",
+        "sorcerer",
+        "warlock"
+      ]
     },
     {
       "kind": "spell",
@@ -422,7 +448,11 @@
       "detail": "1st level",
       "tier": 1,
       "icon": 8,
-      "summary": "Send darts of force unerringly toward visible targets."
+      "summary": "Send darts of force unerringly toward visible targets.",
+      "classes": [
+        "wizard",
+        "sorcerer"
+      ]
     },
     {
       "kind": "spell",
@@ -431,7 +461,11 @@
       "detail": "1st level",
       "tier": 1,
       "icon": 15,
-      "summary": "Raise a brief magical barrier in reaction to danger."
+      "summary": "Raise a brief magical barrier in reaction to danger.",
+      "classes": [
+        "wizard",
+        "sorcerer"
+      ]
     },
     {
       "kind": "spell",
@@ -440,7 +474,12 @@
       "detail": "1st level",
       "tier": 1,
       "icon": 9,
-      "summary": "Lull nearby creatures into magical sleep."
+      "summary": "Lull nearby creatures into magical sleep.",
+      "classes": [
+        "wizard",
+        "bard",
+        "sorcerer"
+      ]
     },
     {
       "kind": "spell",
@@ -449,7 +488,15 @@
       "detail": "1st level",
       "tier": 1,
       "icon": 17,
-      "summary": "Sense nearby magic and examine its aura."
+      "summary": "Sense nearby magic and examine its aura.",
+      "classes": [
+        "wizard",
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ]
     },
     {
       "kind": "spell",
@@ -458,7 +505,11 @@
       "detail": "1st level",
       "tier": 1,
       "icon": 16,
-      "summary": "Surround an unarmored creature with protective magic."
+      "summary": "Surround an unarmored creature with protective magic.",
+      "classes": [
+        "wizard",
+        "sorcerer"
+      ]
     },
     {
       "kind": "spell",
@@ -467,7 +518,12 @@
       "detail": "1st level",
       "tier": 1,
       "icon": 5,
-      "summary": "Fan flames from your fingertips in a short cone."
+      "summary": "Fan flames from your fingertips in a short cone.",
+      "classes": [
+        "wizard",
+        "sorcerer",
+        "warlock"
+      ]
     },
     {
       "kind": "spell",
@@ -476,7 +532,11 @@
       "detail": "1st level",
       "tier": 1,
       "icon": 14,
-      "summary": "Learn the properties of a magic item or spell effect."
+      "summary": "Learn the properties of a magic item or spell effect.",
+      "classes": [
+        "wizard",
+        "bard"
+      ]
     },
     {
       "kind": "spell",
@@ -485,7 +545,13 @@
       "detail": "1st level",
       "tier": 1,
       "icon": 18,
-      "summary": "Release a burst of thunder that can push creatures away."
+      "summary": "Release a burst of thunder that can push creatures away.",
+      "classes": [
+        "wizard",
+        "bard",
+        "druid",
+        "sorcerer"
+      ]
     },
     {
       "kind": "spell",
@@ -494,7 +560,12 @@
       "detail": "2nd level",
       "tier": 2,
       "icon": 12,
-      "summary": "Teleport a short distance to a visible, open space."
+      "summary": "Teleport a short distance to a visible, open space.",
+      "classes": [
+        "wizard",
+        "sorcerer",
+        "warlock"
+      ]
     },
     {
       "kind": "spell",
@@ -503,7 +574,1699 @@
       "detail": "2nd level",
       "tier": 2,
       "icon": 11,
-      "summary": "Conceal a touched creature from sight."
+      "summary": "Conceal a touched creature from sight.",
+      "classes": [
+        "wizard",
+        "bard",
+        "sorcerer",
+        "warlock"
+      ]
+    },
+    {
+      "kind": "race",
+      "id": "high",
+      "name": "High elf",
+      "bonus": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        0
+      ],
+      "speed": 30,
+      "languages": [
+        "Common",
+        "Elvish",
+        "Draconic"
+      ],
+      "traits": [
+        {
+          "icon": "eye",
+          "name": "Darkvision",
+          "text": "See in darkness out to 60 feet."
+        },
+        {
+          "icon": "star",
+          "name": "Fey ancestry",
+          "text": "Resist charms with advantage. Magic cannot put you to sleep."
+        },
+        {
+          "icon": "book",
+          "name": "Cantrip",
+          "text": "Cast Light using INT. Trance for four hours."
+        },
+        {
+          "icon": "eye",
+          "name": "Keen senses",
+          "text": "Gain Perception proficiency."
+        }
+      ],
+      "detail": "See in darkness out to 60 feet. Resist charms with advantage. Magic cannot put you to sleep. Cast Light using INT. Trance for four hours. Gain Perception proficiency.",
+      "skills": [
+        "Perception"
+      ],
+      "training": "Longsword, shortsword, shortbow, longbow",
+      "emblem": "eye",
+      "tint": "503043"
+    },
+    {
+      "kind": "race",
+      "id": "lightfoot",
+      "name": "Lightfoot halfling",
+      "bonus": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        1
+      ],
+      "speed": 25,
+      "languages": [
+        "Common",
+        "Halfling"
+      ],
+      "traits": [
+        {
+          "icon": "star",
+          "name": "Lucky",
+          "text": "Reroll a natural 1 on an attack, check or save. Keep the new roll."
+        },
+        {
+          "icon": "heart",
+          "name": "Brave",
+          "text": "Gain advantage on saves against fear."
+        },
+        {
+          "icon": "eye",
+          "name": "Stealth",
+          "text": "Hide behind a creature at least one size larger."
+        },
+        {
+          "icon": "shield",
+          "name": "Nimble",
+          "text": "Move through spaces occupied by larger creatures."
+        }
+      ],
+      "detail": "Reroll a natural 1 on an attack, check or save. Keep the new roll. Gain advantage on saves against fear. Hide behind a creature at least one size larger. Move through spaces occupied by larger creatures.",
+      "emblem": "star",
+      "tint": "543124"
+    },
+    {
+      "kind": "race",
+      "id": "dragonborn",
+      "name": "Dragonborn",
+      "bonus": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "speed": 30,
+      "languages": [
+        "Common",
+        "Draconic"
+      ],
+      "traits": [
+        {
+          "icon": "star",
+          "name": "Red dragon",
+          "text": "Red ancestry grants a fiery breath weapon."
+        },
+        {
+          "icon": "shield",
+          "name": "Fire resist.",
+          "text": "Take half damage from fire."
+        },
+        {
+          "icon": "heart",
+          "name": "Breath",
+          "text": "Exhale a 15 ft cone of fire for 2d6 damage. DEX save halves it. Recharge after a rest."
+        }
+      ],
+      "detail": "Red ancestry grants a fiery breath weapon. Take half damage from fire. Exhale a 15 ft cone of fire for 2d6 damage. DEX save halves it. Recharge after a rest.",
+      "resistance": "Fire",
+      "emblem": "star",
+      "tint": "24304a"
+    },
+    {
+      "kind": "race",
+      "id": "rock",
+      "name": "Rock gnome",
+      "bonus": [
+        0,
+        0,
+        1,
+        2,
+        0,
+        0
+      ],
+      "speed": 25,
+      "languages": [
+        "Common",
+        "Gnomish"
+      ],
+      "traits": [
+        {
+          "icon": "eye",
+          "name": "Darkvision",
+          "text": "See in darkness out to 60 feet."
+        },
+        {
+          "icon": "star",
+          "name": "Cunning",
+          "text": "Gain advantage on INT, WIS and CHA saves against magic."
+        },
+        {
+          "icon": "book",
+          "name": "Lore",
+          "text": "Double proficiency for History about magic items, alchemy or technology."
+        },
+        {
+          "icon": "stone",
+          "name": "Tinker",
+          "text": "Build a small clockwork device with tinker’s tools."
+        }
+      ],
+      "detail": "See in darkness out to 60 feet. Gain advantage on INT, WIS and CHA saves against magic. Double proficiency for History about magic items, alchemy or technology. Build a small clockwork device with tinker’s tools.",
+      "training": "Tinker’s tools",
+      "emblem": "stone",
+      "tint": "432449"
+    },
+    {
+      "kind": "race",
+      "id": "half_elf",
+      "name": "Half-elf",
+      "bonus": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        2
+      ],
+      "speed": 30,
+      "languages": [
+        "Common",
+        "Elvish",
+        "Sylvan"
+      ],
+      "traits": [
+        {
+          "icon": "eye",
+          "name": "Darkvision",
+          "text": "See in darkness out to 60 feet."
+        },
+        {
+          "icon": "star",
+          "name": "Fey ancestry",
+          "text": "Advantage against charms and immunity to magical sleep."
+        },
+        {
+          "icon": "book",
+          "name": "Versatility",
+          "text": "Gain Deception and Persuasion. Starter bonuses use DEX and WIS."
+        }
+      ],
+      "detail": "See in darkness out to 60 feet. Advantage against charms and immunity to magical sleep. Gain Deception and Persuasion. Starter bonuses use DEX and WIS.",
+      "skills": [
+        "Deception",
+        "Persuasion"
+      ],
+      "emblem": "book",
+      "tint": "254542"
+    },
+    {
+      "kind": "race",
+      "id": "half_orc",
+      "name": "Half-orc",
+      "bonus": [
+        2,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "speed": 30,
+      "languages": [
+        "Common",
+        "Orc"
+      ],
+      "traits": [
+        {
+          "icon": "eye",
+          "name": "Darkvision",
+          "text": "See in darkness out to 60 feet."
+        },
+        {
+          "icon": "heart",
+          "name": "Endurance",
+          "text": "Once per long rest, drop to 1 HP instead of 0 unless killed outright."
+        },
+        {
+          "icon": "star",
+          "name": "Savage",
+          "text": "Roll one extra weapon die on a melee weapon critical hit."
+        },
+        {
+          "icon": "shield",
+          "name": "Menacing",
+          "text": "Gain Intimidation proficiency."
+        }
+      ],
+      "detail": "See in darkness out to 60 feet. Once per long rest, drop to 1 HP instead of 0 unless killed outright. Roll one extra weapon die on a melee weapon critical hit. Gain Intimidation proficiency.",
+      "skills": [
+        "Intimidation"
+      ],
+      "emblem": "heart",
+      "tint": "503043"
+    },
+    {
+      "kind": "race",
+      "id": "tiefling",
+      "name": "Tiefling",
+      "bonus": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        2
+      ],
+      "speed": 30,
+      "languages": [
+        "Common",
+        "Infernal"
+      ],
+      "traits": [
+        {
+          "icon": "eye",
+          "name": "Darkvision",
+          "text": "See in darkness out to 60 feet."
+        },
+        {
+          "icon": "shield",
+          "name": "Fire resist.",
+          "text": "Take half damage from fire."
+        },
+        {
+          "icon": "star",
+          "name": "Infernal",
+          "text": "Know Thaumaturgy. At level 3 gain Hellish Rebuke once per long rest."
+        }
+      ],
+      "detail": "See in darkness out to 60 feet. Take half damage from fire. Know Thaumaturgy. At level 3 gain Hellish Rebuke once per long rest.",
+      "resistance": "Fire",
+      "emblem": "star",
+      "tint": "543124"
+    },
+    {
+      "id": "courier",
+      "name": "Trail courier",
+      "kind": "background",
+      "skills": [
+        "Athletics",
+        "Perception"
+      ],
+      "languages": [
+        "Giant",
+        "Halfling"
+      ],
+      "detail": "Custom origin. Athletics, Perception. You keep a journal of roads, inns and safe crossings.",
+      "traits": [
+        {
+          "icon": "book",
+          "name": "Athletics",
+          "text": "Climb, jump or swim through difficult conditions."
+        },
+        {
+          "icon": "book",
+          "name": "Perception",
+          "text": "Notice movement, sounds and hidden threats."
+        },
+        {
+          "icon": "star",
+          "name": "Route notes",
+          "text": "You keep a journal of roads, inns and safe crossings."
+        }
+      ],
+      "emblem": "book",
+      "tint": "24304a"
+    },
+    {
+      "id": "scribe",
+      "name": "Royal scribe",
+      "kind": "background",
+      "skills": [
+        "History",
+        "Investigation"
+      ],
+      "languages": [
+        "Dwarvish",
+        "Gnomish"
+      ],
+      "detail": "Custom origin. History, Investigation. You can recognize local seals and filing customs.",
+      "traits": [
+        {
+          "icon": "book",
+          "name": "History",
+          "text": "Recall people, places and events from the past."
+        },
+        {
+          "icon": "book",
+          "name": "Investigation",
+          "text": "Piece together evidence and uncover hidden clues."
+        },
+        {
+          "icon": "star",
+          "name": "Court records",
+          "text": "You can recognize local seals and filing customs."
+        }
+      ],
+      "emblem": "book",
+      "tint": "432449"
+    },
+    {
+      "id": "trader",
+      "name": "Caravan trader",
+      "kind": "background",
+      "skills": [
+        "Persuasion",
+        "Animal Handling"
+      ],
+      "languages": [
+        "Goblin",
+        "Draconic"
+      ],
+      "detail": "Custom origin. Persuasion, Animal Handling. You know traders on the caravan routes.",
+      "traits": [
+        {
+          "icon": "book",
+          "name": "Persuasion",
+          "text": "Win cooperation through tact and reason."
+        },
+        {
+          "icon": "book",
+          "name": "Handling",
+          "text": "Calm a frightened animal or guide a mount."
+        },
+        {
+          "icon": "star",
+          "name": "Contacts",
+          "text": "You know traders on the caravan routes."
+        }
+      ],
+      "emblem": "book",
+      "tint": "254542"
+    },
+    {
+      "id": "busker",
+      "name": "Street artist",
+      "kind": "background",
+      "skills": [
+        "Performance",
+        "Sleight of Hand"
+      ],
+      "languages": [
+        "Elvish",
+        "Halfling"
+      ],
+      "detail": "Custom origin. Performance, Sleight of Hand. You collect local rumors between performances.",
+      "traits": [
+        {
+          "icon": "book",
+          "name": "Performance",
+          "text": "Entertain an audience through music, dance or drama."
+        },
+        {
+          "icon": "book",
+          "name": "Sleight",
+          "text": "Conceal an object or lift it unnoticed."
+        },
+        {
+          "icon": "star",
+          "name": "Street tales",
+          "text": "You collect local rumors between performances."
+        }
+      ],
+      "emblem": "book",
+      "tint": "503043"
+    },
+    {
+      "id": "barbarian",
+      "name": "Barbarian",
+      "kind": "class",
+      "die": 12,
+      "saves": [
+        "STR",
+        "CON"
+      ],
+      "skills": [
+        "Animal Handling",
+        "Athletics",
+        "Intimidation",
+        "Nature",
+        "Perception",
+        "Survival"
+      ],
+      "training": "Light and medium armor, shields, simple and martial weapons",
+      "traits": [
+        {
+          "icon": "heart",
+          "name": "Rage",
+          "text": "Twice per long rest, rage for extra melee strength and physical resilience."
+        },
+        {
+          "icon": "shield",
+          "name": "Unarmored",
+          "text": "Add CON to AC without armor."
+        }
+      ],
+      "detail": "Rage · Twice per long rest, rage for extra melee strength and physical resilience. Unarmored · Add CON to AC without armor.",
+      "unlocks": {
+        "2": "Reckless Attack · Danger Sense",
+        "3": "Berserker · Frenzy"
+      },
+      "skill_count": 2,
+      "defense": "CON",
+      "emblem": "heart",
+      "tint": "543124"
+    },
+    {
+      "id": "barbarian_kit0",
+      "name": "Greataxe",
+      "kind": "gear",
+      "owner": "barbarian",
+      "ability": "STR",
+      "dice": "1d12",
+      "damage": "slashing",
+      "armor": 10,
+      "detail": "Unarmored · heavy axe",
+      "icon": 0
+    },
+    {
+      "id": "barbarian_kit1",
+      "name": "Handaxe",
+      "kind": "gear",
+      "owner": "barbarian",
+      "ability": "STR",
+      "dice": "1d6",
+      "damage": "slashing",
+      "armor": 10,
+      "detail": "Unarmored · throwable",
+      "icon": 0
+    },
+    {
+      "id": "bard",
+      "name": "Bard",
+      "kind": "class",
+      "die": 8,
+      "saves": [
+        "DEX",
+        "CHA"
+      ],
+      "skills": [
+        "Athletics",
+        "Acrobatics",
+        "Sleight of Hand",
+        "Stealth",
+        "Arcana",
+        "History",
+        "Investigation",
+        "Nature",
+        "Religion",
+        "Animal Handling",
+        "Insight",
+        "Medicine",
+        "Perception",
+        "Survival",
+        "Deception",
+        "Intimidation",
+        "Performance",
+        "Persuasion"
+      ],
+      "training": "Light armor, simple weapons, hand crossbows, longswords, rapiers, shortswords and three instruments",
+      "traits": [
+        {
+          "icon": "star",
+          "name": "Inspiration",
+          "text": "Grant an ally a d6 to use on a roll."
+        },
+        {
+          "icon": "book",
+          "name": "Spellcasting",
+          "text": "Learn spells using Charisma."
+        }
+      ],
+      "detail": "Inspiration · Grant an ally a d6 to use on a roll. Spellcasting · Learn spells using Charisma.",
+      "unlocks": {
+        "2": "Jack of All Trades · Song of Rest",
+        "3": "College of Lore · Cutting Words and bonus proficiencies. Expertise."
+      },
+      "skill_count": 3,
+      "casting": "CHA",
+      "cantrip_count": 2,
+      "slots": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "known": [
+        4,
+        5,
+        6
+      ],
+      "emblem": "star",
+      "tint": "254542"
+    },
+    {
+      "id": "bard_kit0",
+      "name": "Rapier",
+      "kind": "gear",
+      "owner": "bard",
+      "ability": "best",
+      "dice": "1d8",
+      "damage": "piercing",
+      "armor": 11,
+      "detail": "Leather armor · finesse",
+      "icon": 0
+    },
+    {
+      "id": "bard_kit1",
+      "name": "Shortbow",
+      "kind": "gear",
+      "owner": "bard",
+      "ability": "DEX",
+      "dice": "1d6",
+      "damage": "piercing",
+      "armor": 11,
+      "detail": "Leather armor · 20 arrows",
+      "icon": 1
+    },
+    {
+      "id": "cleric",
+      "name": "Cleric",
+      "kind": "class",
+      "die": 8,
+      "saves": [
+        "WIS",
+        "CHA"
+      ],
+      "skills": [
+        "History",
+        "Insight",
+        "Medicine",
+        "Persuasion",
+        "Religion"
+      ],
+      "training": "All armor, shields and simple weapons",
+      "traits": [
+        {
+          "icon": "heart",
+          "name": "Life domain",
+          "text": "Disciple of Life improves healing. Bless and Cure Wounds are always prepared."
+        },
+        {
+          "icon": "book",
+          "name": "Divine magic",
+          "text": "Prepare spells using Wisdom."
+        }
+      ],
+      "detail": "Life domain · Disciple of Life improves healing. Bless and Cure Wounds are always prepared. Divine magic · Prepare spells using Wisdom.",
+      "unlocks": {
+        "2": "Channel Divinity · Preserve Life or Turn Undead",
+        "3": "Life domain · Lesser Restoration and Spiritual Weapon"
+      },
+      "skill_count": 2,
+      "casting": "WIS",
+      "cantrip_count": 3,
+      "slots": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "emblem": "heart",
+      "tint": "24304a"
+    },
+    {
+      "id": "cleric_kit0",
+      "name": "Mace & shield",
+      "kind": "gear",
+      "owner": "cleric",
+      "ability": "STR",
+      "dice": "1d6",
+      "damage": "bludgeoning",
+      "armor": 18,
+      "detail": "Chain mail and shield · STR 13",
+      "icon": 15
+    },
+    {
+      "id": "cleric_kit1",
+      "name": "Light crossbow",
+      "kind": "gear",
+      "owner": "cleric",
+      "ability": "DEX",
+      "dice": "1d8",
+      "damage": "piercing",
+      "armor": 11,
+      "detail": "Leather and 20 bolts",
+      "icon": 1
+    },
+    {
+      "id": "druid",
+      "name": "Druid",
+      "kind": "class",
+      "die": 8,
+      "saves": [
+        "INT",
+        "WIS"
+      ],
+      "skills": [
+        "Arcana",
+        "Animal Handling",
+        "Insight",
+        "Medicine",
+        "Nature",
+        "Perception",
+        "Religion",
+        "Survival"
+      ],
+      "training": "Light and medium nonmetal armor, shields, herbalism kit, druid weapons",
+      "traits": [
+        {
+          "icon": "book",
+          "name": "Druidic",
+          "text": "Speak the secret language of druids."
+        },
+        {
+          "icon": "star",
+          "name": "Primal magic",
+          "text": "Prepare spells using Wisdom."
+        }
+      ],
+      "detail": "Druidic · Speak the secret language of druids. Primal magic · Prepare spells using Wisdom.",
+      "unlocks": {
+        "2": "Land circle · Wild Shape, Natural Recovery and bonus cantrip",
+        "3": "Land circle · Forest spells, Barkskin and Spider Climb"
+      },
+      "skill_count": 2,
+      "casting": "WIS",
+      "cantrip_count": 2,
+      "slots": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "emblem": "book",
+      "tint": "503043",
+      "languages": [
+        "Druidic"
+      ]
+    },
+    {
+      "id": "druid_kit0",
+      "name": "Club & shield",
+      "kind": "gear",
+      "owner": "druid",
+      "ability": "STR",
+      "dice": "1d4",
+      "damage": "bludgeoning",
+      "armor": 13,
+      "detail": "Leather and wooden shield",
+      "icon": 15
+    },
+    {
+      "id": "druid_kit1",
+      "name": "Scimitar",
+      "kind": "gear",
+      "owner": "druid",
+      "ability": "best",
+      "dice": "1d6",
+      "damage": "slashing",
+      "armor": 11,
+      "detail": "Leather armor · finesse",
+      "icon": 0
+    },
+    {
+      "id": "monk",
+      "name": "Monk",
+      "kind": "class",
+      "die": 8,
+      "saves": [
+        "STR",
+        "DEX"
+      ],
+      "skills": [
+        "Acrobatics",
+        "Athletics",
+        "History",
+        "Insight",
+        "Religion",
+        "Stealth"
+      ],
+      "training": "Simple weapons, shortswords and one artisan tool or instrument",
+      "traits": [
+        {
+          "icon": "star",
+          "name": "Martial arts",
+          "text": "Use DEX with monk weapons and strike unarmed for 1d4."
+        },
+        {
+          "icon": "shield",
+          "name": "Unarmored",
+          "text": "Add WIS to AC without armor or shield."
+        }
+      ],
+      "detail": "Martial arts · Use DEX with monk weapons and strike unarmed for 1d4. Unarmored · Add WIS to AC without armor or shield.",
+      "unlocks": {
+        "2": "Ki · Unarmored Movement",
+        "3": "Open Hand · Open Hand Technique and Deflect Missiles"
+      },
+      "skill_count": 2,
+      "defense": "WIS",
+      "emblem": "star",
+      "tint": "432449"
+    },
+    {
+      "id": "monk_kit0",
+      "name": "Quarterstaff",
+      "kind": "gear",
+      "owner": "monk",
+      "ability": "best",
+      "dice": "1d8",
+      "damage": "bludgeoning",
+      "armor": 10,
+      "detail": "Unarmored · two-handed grip",
+      "icon": 0
+    },
+    {
+      "id": "monk_kit1",
+      "name": "Shortsword",
+      "kind": "gear",
+      "owner": "monk",
+      "ability": "best",
+      "dice": "1d6",
+      "damage": "piercing",
+      "armor": 10,
+      "detail": "Unarmored · monk weapon",
+      "icon": 0
+    },
+    {
+      "id": "paladin",
+      "name": "Paladin",
+      "kind": "class",
+      "die": 10,
+      "saves": [
+        "WIS",
+        "CHA"
+      ],
+      "skills": [
+        "Athletics",
+        "Insight",
+        "Intimidation",
+        "Medicine",
+        "Persuasion",
+        "Religion"
+      ],
+      "training": "All armor, shields, simple and martial weapons",
+      "traits": [
+        {
+          "icon": "eye",
+          "name": "Divine Sense",
+          "text": "Sense nearby celestials, fiends and undead."
+        },
+        {
+          "icon": "heart",
+          "name": "Lay on Hands",
+          "text": "Restore up to five hit points per paladin level each day."
+        }
+      ],
+      "detail": "Divine Sense · Sense nearby celestials, fiends and undead. Lay on Hands · Restore up to five hit points per paladin level each day.",
+      "unlocks": {
+        "2": "Divine Smite · Fighting Style and Spellcasting",
+        "3": "Devotion · Sacred Weapon, Turn the Unholy and Divine Health"
+      },
+      "skill_count": 2,
+      "casting": "CHA",
+      "cantrip_count": 0,
+      "slots": [
+        [],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "emblem": "eye",
+      "tint": "543124"
+    },
+    {
+      "id": "paladin_kit0",
+      "name": "Sword & shield",
+      "kind": "gear",
+      "owner": "paladin",
+      "ability": "STR",
+      "dice": "1d8",
+      "damage": "slashing",
+      "armor": 18,
+      "detail": "Chain mail and shield · STR 13",
+      "icon": 15
+    },
+    {
+      "id": "paladin_kit1",
+      "name": "Maul",
+      "kind": "gear",
+      "owner": "paladin",
+      "ability": "STR",
+      "dice": "2d6",
+      "damage": "bludgeoning",
+      "armor": 16,
+      "detail": "Chain mail · STR 13",
+      "icon": 0
+    },
+    {
+      "id": "ranger",
+      "name": "Ranger",
+      "kind": "class",
+      "die": 10,
+      "saves": [
+        "STR",
+        "DEX"
+      ],
+      "skills": [
+        "Animal Handling",
+        "Athletics",
+        "Insight",
+        "Investigation",
+        "Nature",
+        "Perception",
+        "Stealth",
+        "Survival"
+      ],
+      "training": "Light and medium armor, shields, simple and martial weapons",
+      "traits": [
+        {
+          "icon": "eye",
+          "name": "Favored Enemy",
+          "text": "Track a favored enemy and recall its habits."
+        },
+        {
+          "icon": "star",
+          "name": "Explorer",
+          "text": "Navigate familiar terrain and forage while traveling."
+        }
+      ],
+      "detail": "Favored Enemy · Track a favored enemy and recall its habits. Explorer · Navigate familiar terrain and forage while traveling.",
+      "unlocks": {
+        "2": "Fighting Style · Spellcasting",
+        "3": "Hunter · Hunter’s Prey and Primeval Awareness"
+      },
+      "skill_count": 3,
+      "casting": "WIS",
+      "cantrip_count": 0,
+      "slots": [
+        [],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "known": [
+        0,
+        2,
+        3
+      ],
+      "emblem": "eye",
+      "tint": "254542"
+    },
+    {
+      "id": "ranger_kit0",
+      "name": "Longbow",
+      "kind": "gear",
+      "owner": "ranger",
+      "ability": "DEX",
+      "dice": "1d8",
+      "damage": "piercing",
+      "armor": 11,
+      "detail": "Leather armor · 20 arrows",
+      "icon": 1
+    },
+    {
+      "id": "ranger_kit1",
+      "name": "Shortswords",
+      "kind": "gear",
+      "owner": "ranger",
+      "ability": "best",
+      "dice": "1d6",
+      "damage": "piercing",
+      "armor": 11,
+      "detail": "Leather armor · paired blades",
+      "icon": 0
+    },
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "kind": "class",
+      "die": 8,
+      "saves": [
+        "DEX",
+        "INT"
+      ],
+      "skills": [
+        "Acrobatics",
+        "Athletics",
+        "Deception",
+        "Insight",
+        "Intimidation",
+        "Investigation",
+        "Perception",
+        "Performance",
+        "Persuasion",
+        "Sleight of Hand",
+        "Stealth"
+      ],
+      "training": "Light armor, simple weapons, hand crossbows, longswords, rapiers, shortswords and thieves’ tools",
+      "traits": [
+        {
+          "icon": "eye",
+          "name": "Sneak Attack",
+          "text": "Deal an extra 1d6 on a qualifying finesse or ranged hit once per turn."
+        },
+        {
+          "icon": "star",
+          "name": "Expertise",
+          "text": "Double proficiency with two trained specialties."
+        },
+        {
+          "icon": "book",
+          "name": "Cant",
+          "text": "Hide messages in thieves’ cant."
+        }
+      ],
+      "detail": "Sneak Attack · Deal an extra 1d6 on a qualifying finesse or ranged hit once per turn. Expertise · Double proficiency with two trained specialties. Cant · Hide messages in thieves’ cant.",
+      "unlocks": {
+        "2": "Cunning Action · Dash, Disengage or Hide as a bonus action",
+        "3": "Thief · Fast Hands and Second-Story Work"
+      },
+      "skill_count": 4,
+      "emblem": "eye",
+      "tint": "24304a"
+    },
+    {
+      "id": "rogue_kit0",
+      "name": "Rapier",
+      "kind": "gear",
+      "owner": "rogue",
+      "ability": "best",
+      "dice": "1d8",
+      "damage": "piercing",
+      "armor": 11,
+      "detail": "Leather armor · finesse",
+      "icon": 0
+    },
+    {
+      "id": "rogue_kit1",
+      "name": "Shortbow",
+      "kind": "gear",
+      "owner": "rogue",
+      "ability": "DEX",
+      "dice": "1d6",
+      "damage": "piercing",
+      "armor": 11,
+      "detail": "Leather armor · 20 arrows",
+      "icon": 1
+    },
+    {
+      "id": "sorcerer",
+      "name": "Sorcerer",
+      "kind": "class",
+      "die": 6,
+      "saves": [
+        "CON",
+        "CHA"
+      ],
+      "skills": [
+        "Arcana",
+        "Deception",
+        "Insight",
+        "Intimidation",
+        "Persuasion",
+        "Religion"
+      ],
+      "training": "Daggers, darts, slings, quarterstaffs and light crossbows",
+      "traits": [
+        {
+          "icon": "shield",
+          "name": "Draconic",
+          "text": "Draconic Resilience grants +1 HP per level and base AC 13 unarmored."
+        },
+        {
+          "icon": "star",
+          "name": "Innate magic",
+          "text": "Learn spells using Charisma."
+        }
+      ],
+      "detail": "Draconic · Draconic Resilience grants +1 HP per level and base AC 13 unarmored. Innate magic · Learn spells using Charisma. Dragon ancestor · Red. Speak Draconic.",
+      "unlocks": {
+        "2": "Font of Magic · Sorcery points",
+        "3": "Metamagic · Alter your spells"
+      },
+      "skill_count": 2,
+      "casting": "CHA",
+      "cantrip_count": 4,
+      "slots": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "known": [
+        2,
+        3,
+        4
+      ],
+      "hp": 1,
+      "base_ac": 13,
+      "emblem": "shield",
+      "tint": "503043",
+      "languages": [
+        "Draconic"
+      ]
+    },
+    {
+      "id": "sorcerer_kit0",
+      "name": "Quarterstaff",
+      "kind": "gear",
+      "owner": "sorcerer",
+      "ability": "STR",
+      "dice": "1d8",
+      "damage": "bludgeoning",
+      "armor": 10,
+      "detail": "Unarmored · two-handed grip",
+      "icon": 0
+    },
+    {
+      "id": "sorcerer_kit1",
+      "name": "Dagger",
+      "kind": "gear",
+      "owner": "sorcerer",
+      "ability": "best",
+      "dice": "1d4",
+      "damage": "piercing",
+      "armor": 10,
+      "detail": "Unarmored · finesse",
+      "icon": 0
+    },
+    {
+      "id": "warlock",
+      "name": "Warlock",
+      "kind": "class",
+      "die": 8,
+      "saves": [
+        "WIS",
+        "CHA"
+      ],
+      "skills": [
+        "Arcana",
+        "Deception",
+        "History",
+        "Intimidation",
+        "Investigation",
+        "Nature",
+        "Religion"
+      ],
+      "training": "Light armor and simple weapons",
+      "traits": [
+        {
+          "icon": "star",
+          "name": "Fiend patron",
+          "text": "Dark One’s Blessing grants temporary HP when you drop a hostile foe."
+        },
+        {
+          "icon": "book",
+          "name": "Pact Magic",
+          "text": "Recover spell slots after a short or long rest."
+        }
+      ],
+      "detail": "Fiend patron · Dark One’s Blessing grants temporary HP when you drop a hostile foe. Pact Magic · Recover spell slots after a short or long rest.",
+      "unlocks": {
+        "2": "Invocations · Learn two eldritch invocations",
+        "3": "Pact Boon · A gift from your patron"
+      },
+      "skill_count": 2,
+      "casting": "CHA",
+      "cantrip_count": 2,
+      "slots": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "known": [
+        2,
+        3,
+        4
+      ],
+      "emblem": "star",
+      "tint": "432449"
+    },
+    {
+      "id": "warlock_kit0",
+      "name": "Shortbow",
+      "kind": "gear",
+      "owner": "warlock",
+      "ability": "DEX",
+      "dice": "1d6",
+      "damage": "piercing",
+      "armor": 11,
+      "detail": "Leather armor · 20 arrows",
+      "icon": 1
+    },
+    {
+      "id": "warlock_kit1",
+      "name": "Dagger",
+      "kind": "gear",
+      "owner": "warlock",
+      "ability": "best",
+      "dice": "1d4",
+      "damage": "piercing",
+      "armor": 11,
+      "detail": "Leather armor · finesse",
+      "icon": 0
+    },
+    {
+      "id": "spell_mending",
+      "kind": "spell",
+      "name": "Mending",
+      "detail": "Cantrip",
+      "tier": 0,
+      "icon": 6,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "cleric",
+        "druid"
+      ],
+      "summary": "Repair a small break or tear in an object."
+    },
+    {
+      "id": "spell_eldritch_blast",
+      "kind": "spell",
+      "name": "Eldritch Blast",
+      "detail": "Cantrip",
+      "tier": 0,
+      "icon": 6,
+      "classes": [
+        "warlock"
+      ],
+      "summary": "Strike a distant target with a beam of force."
+    },
+    {
+      "id": "spell_chill_touch",
+      "kind": "spell",
+      "name": "Chill Touch",
+      "detail": "Cantrip",
+      "tier": 0,
+      "icon": 6,
+      "classes": [
+        "warlock"
+      ],
+      "summary": "A spectral hand deals necrotic damage and prevents healing briefly."
+    },
+    {
+      "id": "spell_guidance",
+      "kind": "spell",
+      "name": "Guidance",
+      "detail": "Cantrip",
+      "tier": 0,
+      "icon": 6,
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "summary": "Add a d4 to a companion’s ability check."
+    },
+    {
+      "id": "spell_resistance",
+      "kind": "spell",
+      "name": "Resistance",
+      "detail": "Cantrip",
+      "tier": 0,
+      "icon": 6,
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "summary": "Grant a d4 bonus to a saving throw."
+    },
+    {
+      "id": "spell_sacred_flame",
+      "kind": "spell",
+      "name": "Sacred Flame",
+      "detail": "Cantrip",
+      "tier": 0,
+      "icon": 6,
+      "classes": [
+        "cleric"
+      ],
+      "summary": "Call down radiant fire that tests a creature’s Dexterity."
+    },
+    {
+      "id": "spell_thaumaturgy",
+      "kind": "spell",
+      "name": "Thaumaturgy",
+      "detail": "Cantrip",
+      "tier": 0,
+      "icon": 6,
+      "classes": [
+        "cleric"
+      ],
+      "summary": "Create a brief supernatural sign, sound or tremor."
+    },
+    {
+      "id": "spell_druidcraft",
+      "kind": "spell",
+      "name": "Druidcraft",
+      "detail": "Cantrip",
+      "tier": 0,
+      "icon": 6,
+      "classes": [
+        "druid"
+      ],
+      "summary": "Predict the weather or create a minor natural effect."
+    },
+    {
+      "id": "spell_produce_flame",
+      "kind": "spell",
+      "name": "Produce Flame",
+      "detail": "Cantrip",
+      "tier": 0,
+      "icon": 6,
+      "classes": [
+        "druid"
+      ],
+      "summary": "Hold a small flame for light or throw it at a foe."
+    },
+    {
+      "id": "spell_shillelagh",
+      "kind": "spell",
+      "name": "Shillelagh",
+      "detail": "Cantrip",
+      "tier": 0,
+      "icon": 6,
+      "classes": [
+        "druid"
+      ],
+      "summary": "Empower a wooden club or staff with your casting ability."
+    },
+    {
+      "id": "spell_cure_wounds",
+      "kind": "spell",
+      "name": "Cure Wounds",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "ranger",
+        "paladin"
+      ],
+      "summary": "Restore hit points to a creature you touch."
+    },
+    {
+      "id": "spell_healing_word",
+      "kind": "spell",
+      "name": "Healing Word",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "summary": "Heal an ally within earshot as a bonus action."
+    },
+    {
+      "id": "spell_faerie_fire",
+      "kind": "spell",
+      "name": "Faerie Fire",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "bard",
+        "druid"
+      ],
+      "summary": "Outline creatures in light to make them easier to hit."
+    },
+    {
+      "id": "spell_disguise_self",
+      "kind": "spell",
+      "name": "Disguise Self",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "bard",
+        "sorcerer"
+      ],
+      "summary": "Create an illusion that changes your apparent features and clothing."
+    },
+    {
+      "id": "spell_charm_person",
+      "kind": "spell",
+      "name": "Charm Person",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock"
+      ],
+      "summary": "Make a humanoid regard you as a friendly acquaintance."
+    },
+    {
+      "id": "spell_heroism",
+      "kind": "spell",
+      "name": "Heroism",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "bard",
+        "paladin"
+      ],
+      "summary": "Suppress fear and grant temporary hit points each turn."
+    },
+    {
+      "id": "spell_command",
+      "kind": "spell",
+      "name": "Command",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "cleric",
+        "paladin",
+        "warlock"
+      ],
+      "summary": "Compel a creature to follow a one-word instruction."
+    },
+    {
+      "id": "spell_shield_of_faith",
+      "kind": "spell",
+      "name": "Shield of Faith",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "cleric",
+        "paladin"
+      ],
+      "summary": "Surround an ally with a ward that adds 2 AC."
+    },
+    {
+      "id": "spell_detect_poison_and_disease",
+      "kind": "spell",
+      "name": "Detect Poison and Disease",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "cleric",
+        "paladin"
+      ],
+      "summary": "Sense nearby poisons, venomous creatures and diseases."
+    },
+    {
+      "id": "spell_detect_evil_and_good",
+      "kind": "spell",
+      "name": "Detect Evil and Good",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "cleric",
+        "paladin"
+      ],
+      "summary": "Sense nearby supernatural creatures and consecrated ground."
+    },
+    {
+      "id": "spell_protection_from_evil_and_good",
+      "kind": "spell",
+      "name": "Protection from Evil and Good",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "cleric",
+        "paladin"
+      ],
+      "summary": "Ward a creature against attacks and control by otherworldly beings."
+    },
+    {
+      "id": "spell_guiding_bolt",
+      "kind": "spell",
+      "name": "Guiding Bolt",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "cleric"
+      ],
+      "summary": "A bolt of radiant light helps the next attack find its mark."
+    },
+    {
+      "id": "spell_inflict_wounds",
+      "kind": "spell",
+      "name": "Inflict Wounds",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "cleric"
+      ],
+      "summary": "Channel necrotic energy through a melee spell attack."
+    },
+    {
+      "id": "spell_sanctuary",
+      "kind": "spell",
+      "name": "Sanctuary",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "cleric"
+      ],
+      "summary": "Make attackers pass a Wisdom save to target a warded creature."
+    },
+    {
+      "id": "spell_bless",
+      "kind": "spell",
+      "name": "Bless",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "paladin"
+      ],
+      "summary": "Give up to three allies a d4 on attacks and saving throws."
+    },
+    {
+      "id": "spell_divine_favor",
+      "kind": "spell",
+      "name": "Divine Favor",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "paladin"
+      ],
+      "summary": "Imbue weapon attacks with extra radiant damage."
+    },
+    {
+      "id": "spell_fog_cloud",
+      "kind": "spell",
+      "name": "Fog Cloud",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "summary": "Obscure an area with a thick bank of mist."
+    },
+    {
+      "id": "spell_goodberry",
+      "kind": "spell",
+      "name": "Goodberry",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "summary": "Create ten nourishing berries that each restore one hit point."
+    },
+    {
+      "id": "spell_longstrider",
+      "kind": "spell",
+      "name": "Longstrider",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "summary": "Increase a creature’s walking speed by 10 feet."
+    },
+    {
+      "id": "spell_jump",
+      "kind": "spell",
+      "name": "Jump",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "summary": "Triple the distance a creature can jump."
+    },
+    {
+      "id": "spell_entangle",
+      "kind": "spell",
+      "name": "Entangle",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "druid"
+      ],
+      "summary": "Raise grasping plants that can restrain creatures."
+    },
+    {
+      "id": "spell_hunters_mark",
+      "kind": "spell",
+      "name": "Hunter's Mark",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "ranger"
+      ],
+      "summary": "Mark a quarry for easier tracking and extra weapon damage."
+    },
+    {
+      "id": "spell_alarm",
+      "kind": "spell",
+      "name": "Alarm",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "ranger"
+      ],
+      "summary": "Set a magical alert around a door, window or small area."
+    },
+    {
+      "id": "spell_hellish_rebuke",
+      "kind": "spell",
+      "name": "Hellish Rebuke",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "warlock"
+      ],
+      "summary": "React to an injury with a burst of retaliatory fire."
+    },
+    {
+      "id": "spell_expeditious_retreat",
+      "kind": "spell",
+      "name": "Expeditious Retreat",
+      "detail": "1st level",
+      "tier": 1,
+      "icon": 7,
+      "classes": [
+        "warlock"
+      ],
+      "summary": "Dash as a bonus action while the spell lasts."
+    },
+    {
+      "id": "spell_hold_person",
+      "kind": "spell",
+      "name": "Hold Person",
+      "detail": "2nd level",
+      "tier": 2,
+      "icon": 8,
+      "classes": [
+        "cleric",
+        "druid",
+        "bard"
+      ],
+      "summary": "Paralyze a humanoid that fails a Wisdom save."
+    },
+    {
+      "id": "spell_enhance_ability",
+      "kind": "spell",
+      "name": "Enhance Ability",
+      "detail": "2nd level",
+      "tier": 2,
+      "icon": 8,
+      "classes": [
+        "cleric",
+        "druid",
+        "bard"
+      ],
+      "summary": "Grant advantage on checks using a chosen ability."
     }
   ],
   "engine": "five_2014",

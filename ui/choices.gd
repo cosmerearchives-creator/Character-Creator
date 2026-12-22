@@ -53,6 +53,9 @@ func _init(controller):
 		"spells":
 			control("‹",turn.bind(-1),48)
 			control("Cantrips",set_tab.bind("cantrips"))
+			if not rules.cantrip_count(c) and c.cantrips.is_empty():
+				tab = "prepared"
+				controls[1].hide()
 			control("Prepared",set_tab.bind("prepared"))
 			control("›",turn.bind(1),48)
 		"skills":
@@ -104,8 +107,8 @@ func rebuild():
 		"scores":
 			entries = rules.pack.attributes
 		"skills":
-			limit = 2
-			granted = rules.items[c.background].skills
+			limit = rules.skill_count(c)
+			granted = rules.granted(c)
 			var eligible = rules.skills_for(c)
 			invalid = c.skills.filter(func(skill): return skill not in eligible)
 			entries = invalid + granted.filter(func(skill): return skill not in invalid) + eligible
@@ -123,7 +126,11 @@ func rebuild():
 		"spells":
 			if tab == "cantrips":
 				entries = rules.options("spell",c).filter(func(e): return e.tier == 0)
-				limit = 3
+				limit = rules.cantrip_count(c)
+				for id in c.cantrips:
+					if rules.items[id] not in entries:
+						invalid.append(id)
+						entries.push_front(rules.items[id])
 			else:
 				entries = rules.book(c.level)
 				limit = rules.calculate(c).stats.Prepared
@@ -166,7 +173,7 @@ func choose(i):
 				rebuild()
 				return
 			if item in granted:
-				message = rules.items[c.background].name + " · " + message
+				message = rules.items[c.background if item in rules.items[c.background].skills else c.race].name + " · " + message
 			else:
 				message = toggle("skills",item,message)
 		"features":
@@ -208,21 +215,21 @@ func refresh(message := ""):
 		"skills":
 			controls[1].text = "%d left   ·   Page %d/%d" % [limit-c.skills.size(),page+1,pages]
 			if not message:
-				message = "Choose two class skills. Green skills are granted by " + rules.items[c.background].name + "."
+				message = "Choose %d class skills. Green skills come from race or origin." % limit
 		"features":
 			for n in controls.size():
 				frame.decorate(controls[n],(tab == "traits") == (n == 0),15)
 			if not message:
 				message = rules.items[c.style].detail if tab=="style" else "Tap a trait to read its description."
 		"spells":
-			controls[1].text = "Cantrips %d/3" % c.cantrips.size()
-			controls[2].text = "Prepared %d/%d" % [c.prepared.size(),s.Prepared]
+			controls[1].text = "Cantrips %d/%d" % [c.cantrips.size(),rules.cantrip_count(c)]
+			controls[2].text = "%s %d/%d" % [rules.spell_label(c),c.prepared.size(),s.Prepared]
 			frame.decorate(controls[1],tab=="cantrips",14)
 			frame.decorate(controls[2],tab=="prepared",14)
 			controls[0].visible = pages > 1
 			controls[3].visible = pages > 1
 			if not message:
-				message = "Choose three cantrips." if tab == "cantrips" else "Prepare spells from your spellbook."
+				message = "Choose %d %s." % [limit,"cantrips" if tab == "cantrips" else "spells"]
 			if pages > 1:
 				message = "Page %d/%d · " % [page+1,pages] + message
 		"gear":

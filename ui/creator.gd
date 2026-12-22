@@ -11,11 +11,11 @@ var draft_id = Heroes.new_id()
 var last_saved := {}
 var saved_status := "draft"
 var expanded := false
+var look_tab := 0
 var notice := ""
 const CARD_STAGES = ["race","background","class"]
 var option_buttons := {}
 var page_index := 0
-var page_label: Label
 var trait_strip: HBoxContainer
 var description_label: Label
 
@@ -67,8 +67,6 @@ func resize_cards():
 		description_label.custom_minimum_size.y = description_height
 		fit_description()
 	var reserved: int = description_height + 60 + 2 * host.box.get_theme_constant("separation") + 2
-	if option_buttons.size() > 2:
-		reserved += 60
 	for card in option_buttons.values():
 		if is_instance_valid(card) and card.is_inside_tree():
 			card.custom_minimum_size.y = clampf(host.scroll.size.y - reserved,70,170)
@@ -89,20 +87,6 @@ func option_cards():
 		option_buttons[entry.id] = card
 		row.add_child(card)
 	if option_buttons.size() > 2:
-		var pager := HBoxContainer.new()
-		host.box.add_child(pager)
-		page_label = Label.new()
-		page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		for direction in [-1,1]:
-			var arrow := Button.new()
-			arrow.text = "‹" if direction < 0 else "›"
-			arrow.custom_minimum_size = Vector2(72,48)
-			banner.decorate(arrow,false,24)
-			arrow.pressed.connect(change_page.bind(direction))
-			pager.add_child(arrow)
-			if direction < 0:
-				pager.add_child(page_label)
 		page_index = floori(option_buttons.keys().find(c[stage])/2.0)
 		change_page(0)
 	resize_cards()
@@ -138,7 +122,7 @@ func show_description(value):
 func change_page(direction):
 	var pages := ceili(option_buttons.size()/2.0)
 	page_index = posmod(page_index + direction,pages)
-	page_label.text = "%d  /  %d" % [page_index+1,pages]
+	banner.section.text = "%s   ·   %d / %d" % [banner.SHORT[stage],page_index+1,pages]
 	var cards = option_buttons.values()
 	for i in cards.size():
 		cards[i].visible = floori(i/2.0) == page_index
@@ -185,7 +169,7 @@ func select_option(id):
 		if stage == "class":
 			banner.update_view(rules.calculate(c),stages,stages.find_custom(func(step): return step.id == stage))
 		else:
-			banner.portrait.texture = banner.art(c.race,c["class"])
+			banner.avatar.apply(c)
 			banner.populate_stats(rules.calculate(c))
 		update_traits()
 
@@ -235,8 +219,7 @@ func draw_page():
 			host.box.add_child(preload("res://ui/choices.gd").new(self))
 			return
 		"appearance":
-			note("Cosmetic notes have no effect on your statistics.")
-			field("appearance","Build, hair and distinguishing marks")
+			host.box.add_child(preload("res://ui/wardrobe.gd").new(self))
 			return
 		"identity","sheet":
 			host.box.add_child(preload("res://ui/profile.gd").new(self))
@@ -254,18 +237,20 @@ func details(result):
 		note(rules.items[c.gear].detail)
 	else:
 		note("Select compatible equipment.")
-	if job.has("casting"):
+	if rules.casting(c):
 		heading("Spellcasting")
-		note("INT + proficiency · Attack %+d · DC %d\nSlots by tier · %s" % [s["Spell attack"],s["Save DC"],str(job.slots[c.level-1])])
+		note(job.casting + " + proficiency · Attack %+d · DC %d\nSlots by tier · %s" % [s["Spell attack"],s["Save DC"],str(job.slots[c.level-1])])
 		for key in ["cantrips","prepared"]:
-			note(key.capitalize() + " · " + ", ".join(c[key].map(func(id): return rules.items[id].name)))
+			if key == "cantrips" and not rules.cantrip_count(c):
+				continue
+			note(("Cantrips" if key=="cantrips" else rules.spell_label(c)) + " · " + ", ".join(c[key].map(func(id): return rules.items[id].name)))
 	heading("Attributes & saves")
 	for key in rules.pack.attributes:
 		note("%s %d (%+d)  ·  save %+d%s\n%s" % [key,s[key],result.mods[key],s[key+" save"]," trained" if key in job.saves else "",result.sources[key]])
 	heading("Training & traits")
 	note(race.name + " · " + race.detail)
 	note(bg.name + " · " + bg.detail)
-	note(", ".join(race.languages + bg.languages))
+	note(", ".join(rules.languages(c)))
 	note(job.training + " " + race.get("training",""))
 	for feature in result.features:
 		note(feature)

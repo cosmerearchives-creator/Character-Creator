@@ -99,13 +99,9 @@ func reload():
 			var row = HBoxContainer.new()
 			column.add_child(row)
 			var c = record.choices
-			var portrait = TextureRect.new()
-			var texture = AtlasTexture.new()
-			texture.atlas = preload("res://ui/heroes.png")
-			texture.region = Rect2(136+(512 if c["class"]=="wizard" else 0),840 if c.race=="hill" else 4,240,240)
-			portrait.texture = texture
-			portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			var portrait = preload("res://ui/avatar.gd").new()
+			portrait.bust = true
+			portrait.apply(c)
 			portrait.custom_minimum_size = Vector2(76,76)
 			row.add_child(portrait)
 			var text = VBoxContainer.new()

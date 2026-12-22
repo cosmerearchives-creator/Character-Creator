@@ -9,8 +9,10 @@ var owner_ui
 var rail := ScrollContainer.new()
 var steps := VBoxContainer.new()
 var portrait := TextureRect.new()
+var avatar = preload("res://ui/avatar.gd").new()
 var stats := Button.new()
 var title := Label.new()
+var arrows := []
 var section := Label.new()
 var back := Button.new()
 var forward := Button.new()
@@ -46,8 +48,18 @@ func _init(controller):
 	mouse_filter = MOUSE_FILTER_IGNORE
 	for node in [portrait,rail,stats,title,section,menu,save,back,forward]:
 		add_child(node)
+	for direction in [-1,1]:
+		var arrow = Button.new()
+		arrow.text = "‹" if direction < 0 else "›"
+		decorate(arrow,false,23)
+		arrow.pressed.connect(controller.change_page.bind(direction))
+		arrow.hide()
+		arrows.append(arrow)
+		add_child(arrow)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.stretch_mode = TextureRect.STRETCH_SCALE
+	portrait.add_child(avatar)
+	avatar.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	rail.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	rail.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	steps.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -123,7 +135,14 @@ func draw_card(card: Button, entry):
 	var width := minf(440,area.size.aspect()*283)
 	var crop := Vector2(width,width/area.size.aspect())
 	var origin := source.position + Vector2(256-width/2,70 if race=="hill" else 6)
-	if entry.kind == "background":
+	if entry.has("emblem"):
+		var unit = TRAITS.get_height()
+		var radius = minf(area.size.y*0.42,w*0.32)
+		var center = area.get_center()
+		card.draw_circle(center,radius,Color(entry.tint))
+		card.draw_arc(center,radius,0,TAU,48,GOLD,1.2,true)
+		card.draw_texture_rect_region(TRAITS,Rect2(center-Vector2.ONE*radius*0.7,Vector2.ONE*radius*1.4),Rect2(TRAIT_ICONS.find(entry.emblem)*unit,0,unit,unit))
+	elif entry.kind == "background":
 		var panel := ORIGINS.get_size() * Vector2(1,0.5)
 		var middle := panel * Vector2(0.5,1.5 if entry.id == "seeker" else 0.5)
 		var region := area.size * minf(panel.x/area.size.x,panel.y/area.size.y)
@@ -132,7 +151,7 @@ func draw_card(card: Button, entry):
 		card.draw_texture_rect_region(ART,area,Rect2(origin,crop))
 	var color := GOLD if c[entry.kind]==entry.id else Color("856742")
 	card.draw_line(Vector2(4,h-32),Vector2(w-4,h-32),color)
-	card.draw_string(serif,Vector2(0,h-10),entry.name,HORIZONTAL_ALIGNMENT_CENTER,w,19,IVORY)
+	card.draw_string(serif,Vector2(0,h-10),entry.name,HORIZONTAL_ALIGNMENT_CENTER,w,15 if entry.name.length()>13 else 19,IVORY)
 	if c[entry.kind] == entry.id:
 		var p := Vector2(w-19,19)
 		card.draw_circle(p,12,Color("20170c"))
@@ -142,7 +161,8 @@ func draw_card(card: Button, entry):
 func update_view(result, stages, index):
 	var ui = owner_ui
 	var c = ui.c
-	portrait.texture = art(c.race,c["class"])
+	portrait.texture = avatar.HALL
+	avatar.apply(c)
 	for child in steps.get_children():
 		steps.remove_child(child)
 		child.queue_free()
@@ -165,6 +185,8 @@ func update_view(result, stages, index):
 		steps.add_child(b)
 		if index == i:
 			selected = b
+	for arrow in arrows:
+		arrow.visible = not ui.expanded and ui.stage in ui.CARD_STAGES and ui.rules.options(ui.stage,c).size()>2
 	section.text = "Character Stats" if ui.expanded else TITLES.get(ui.stage,stages[index].name)
 	back.text = "‹  Back" if index or ui.expanded else "‹  Menu"
 	forward.text = "Close stats" if ui.expanded else ("Next   ·   " + SHORT[stages[index+1].id] + "   ›" if index+1 < stages.size() else ("Finish & save" if result.issues.is_empty() else "Save draft"))
@@ -266,6 +288,9 @@ func arrange(inset: Vector2, area: Vector2, scroll: ScrollContainer):
 	portrait.size = Vector2(w-2*side-22,height)
 	section.position = Vector2(0,y)
 	section.size = Vector2(w,46)
+	for arrow in arrows:
+		arrow.position = Vector2(0 if arrow==arrows[0] else w-54,y-1)
+		arrow.size = Vector2(54,48)
 	scroll.position = inset + Vector2(0,y+46)
 	scroll.size = Vector2(w,h-y-110)
 	if owner_ui.stage in owner_ui.CARD_STAGES and not compact:

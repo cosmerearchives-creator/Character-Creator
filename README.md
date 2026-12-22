@@ -2,6 +2,12 @@
 
 An offline fantasy character creator for portrait Android phones. No combat or world simulation.
 
+## Android alpha 8
+
+Choose Body in Appearance for practical or fantasy male and female builds. Outfit offers class-compatible clothing and armor and a toggle for the signature class weapon. Colors adjusts hair and cloth. Head includes skin tone. Visual choices never grant equipment bonuses. The nine races use standard, broad, stocky or small proportions. The twelve classes use one signature weapon each, independent of gear and subclass.
+
+The four generated outfit atlases contain 16 fitted costume illustrations including limbs. ui/sets.gd defines crop bounds, neck and grip anchors, class limits and race scaling. ui/avatar.gd combines them with heads, dyes and a separate weapon layer. Fit and suit IDs are optional under choices.look. Missing choices use defaults. The original Leather and Phoenix Plate overlays remain available for compatible fits. Class accessories, individual equipment layers and bespoke silhouettes for each nonhuman race are future work.
+
 ## Android alpha 7
 
 Use Story for a name, alignment, optional motives and multiline backstory. Review offers Hero, Skills, Details and Story tabs. Edit any category or randomize one category. Finish & save is available once all required choices validate. Save still accepts incomplete drafts. Appearance remains a text placeholder.
@@ -20,7 +26,7 @@ Green skills come from the background and do not consume class picks. Red entrie
 
 Start with Create Character. Tap a choice to apply it, press Next to advance through Race, Origin and Class, and tap the stats panel for details. Save draft writes the active character. Open drafts or start fresh in Character Library. Save first to retain changes.
 
-New characters start at level 1. Existing level 2 and 3 drafts retain their level. The 2014 starter supports human or hill dwarf, two backgrounds, fighter and wizard, fixed average HP, standard array swaps, class skills, preset gear and prepared spells from a fixed book. Appearance is text only. No persistent effects from active spells are assumed.
+New characters start at level 1. Existing level 2 and 3 drafts retain their level. The 2014 starter supports nine race options, six backgrounds, twelve classes, fixed average HP, standard array swaps, class skills, preset gear and prepared spells from a fixed book. Appearance includes layered portraits. No persistent effects from active spells are assumed.
 
 On Race, switch portraits to compare the options. Green numbers show racial bonuses included in each score. Tap a trait for details and press Next to advance. Other steps tint raised totals green and lowered totals red. Appearance is the last choice before review. Race, Background and Class keep the cards mounted while the selected traits update. Collections with more than two entries show page controls. The bundled backgrounds use the two painted scenes in ui/origins.png.
 
@@ -63,3 +69,29 @@ The tests use temporary user data and exercise file replacement, path validation
 6. Test on Android hardware, automate signed APK builds and implement optional GitHub release checks.
 
 Includes material adapted from the System Reference Document 5.1 by Wizards of the Coast LLC, https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ . Descriptions condensed and starter choices curated.
+
+## Local modular appearance preview
+
+Appearance saves optional visual IDs and colors in choices.look. Older characters use defaults. The creator, Review and library share ui/avatar.gd, which mounts the generated parts.png artwork on a static torso and neck rig. The dye shader recolors skin, hair and fabric. Heads include hairstyles. Game scale previews the same character at 128 and 72 logical pixels. Separate limbs, animation and gameplay remain outside this prototype.
+
+### Movement study
+
+Appearance > Game scale uses walker.gd to assemble front-facing atlas polygons at the shoulder, elbow, hip and knee. The two sizes share saved head, outfit and dyes. Armored limbs are shared placeholders across suits. Walk, Sword and Shield are temporary preview controls. Walk cycles in place. The large portrait stays static. Directional views, separate hairstyles, tailored limb art and world movement remain future work.
+
+## Roster preview
+
+The 2014 SRD starter pack includes 9 race options, 12 classes, 6 origins (Acolyte and five custom backgrounds), 25 loadouts and 52 spell tags. Page arrows in the heading browse two cards at a time. Added entries use placeholder emblems. Saved IDs and pack revision 2 remain compatible.
+
+Class entries can specify skill_count, casting, cantrip_count, slots by level and known spell limits. Spell classes restrict availability. Gear owner determines compatibility. Racial skills and origin skills are granted before class picks. Changes to previous choices can flag invalid picks in red. The test suite exercises each race and class at levels 1–3.
+
+This is a curated starter set. Ancestry, languages, flexible bonuses, subclass paths and some training use presets. Most features are descriptive tags. Overlapping grants are deduplicated without replacement picks. Further work includes dedicated portraits, flexible picks, feature choices, full spell lists and progression beyond level three. Source and license are in Settings.
+
+## Shared humanoid fit study
+
+Appearance > Layers supersedes the motion study. One static feminine template and a removable ranger tunic use a shared neck origin. The generated standard.png atlas also holds ear and horn sprites. STANDARD_FEATURES in ui/avatar.gd maps humans, high elves, half-elves and tieflings to the fit. Suit IDs base and ranger reuse the existing look record. Incompatible races show a fallback without rewriting the saved suit. Skin and cloth dyes use color thresholds. These visuals do not change inventory or stats. Other body shapes, class weapons and subclass accessories remain future work.
+
+Phoenix Plate is a Paladin cosmetic on the shared feminine fit. CLASS_FITS filters layer options. Incompatible classes use the base layer without erasing the saved preference. Leather retains the ranger save ID. Cloth dye includes the phoenix feathers and gems. Existing Outfit presets are independent of this layer test.
+
+## Four standard body fits
+
+Appearance > Layers uses choices.look.fit. The generated bodies.png atlas supplies practical_m, practical_f, fantasy_m and fantasy_f. FITS defines the atlas crop and body anchors. GARMENT_FIT maps Leather to practical_f and Phoenix Plate to fantasy_f, including on older records without fit. CLASS_FITS still applies. Changing fit removes the active garment. Male fits currently have base clothing only. Head selection remains independent. The standard.png atlas supplies the tunic and racial accessories.
