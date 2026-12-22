@@ -98,6 +98,7 @@ func action(title: String, destination, primary := false):
 	return button
 
 func show_page(destination: String):
+	box.add_theme_constant_override("separation",12)
 	page = destination
 	queue_redraw()
 	for node in box.get_children():

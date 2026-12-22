@@ -2,7 +2,13 @@
 
 An offline fantasy character creator for portrait Android phones. No combat or world simulation.
 
-## Android alpha 5
+## Android alpha 6
+
+Scores, Skills, Traits, Spells and Gear share ui/choices.gd. Select an attribute and use minus or plus to swap with the next lower or higher standard array value. Randomize shuffles only ability scores. Reset restores the original array. Cards show base scores and the sidebar shows totals.
+
+Green skills come from the background and do not consume class picks. Red entries can be removed after switching classes or changing spell eligibility. Wizard cantrips and prepared spells have separate limits. Gear cards change the displayed attack, damage and armor values. Icons and descriptions use the bundled SRD pack, stat_icons.svg and choices.svg. The character illustrations remain static for equipment changes.
+
+## Getting started
 
 Start with Create Character. Tap a choice to apply it, press Next to advance through Race, Origin and Class, and tap the stats panel for details. Save draft writes the active character. Open drafts or start fresh in Character Library. Save first to retain changes.
 

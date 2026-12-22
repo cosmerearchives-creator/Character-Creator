@@ -24,6 +24,96 @@ func tap_card(card):
 		await process_frame
 	await process_frame
 
+func check_trait_layout(main):
+	var grid = main.box.get_child(0)
+	var strip = main.box.get_child(1)
+	var label = main.box.get_child(2)
+	var initial = [grid.get_global_rect(),strip.get_global_rect(),label.get_global_rect()]
+	for tile in strip.get_children():
+		await tap_card(tile)
+		await process_frame
+		check(initial == [grid.get_global_rect(),strip.get_global_rect(),label.get_global_rect()], "Fixed frames for " + tile.text)
+		check(not main.scroll.get_v_scroll_bar().visible,"No scroll for " + tile.text)
+		check(label.get_visible_line_count() == label.get_line_count(),"All lines visible for " + tile.text)
+
+func panel_for(main,stage):
+	main.creator.go(stage)
+	for i in 4:
+		await process_frame
+	return main.box.get_child(0)
+
+func check_choices(main):
+	root.size = Vector2i(400,800)
+	main.size = Vector2(400,800)
+	var ui = main.creator
+	var c = ui.c
+	var before = c.duplicate(true)
+	c["class"] = "fighter"
+	c.race = "human"
+	c.background = "acolyte"
+	c.skills = []
+	c.gear = "blade"
+	c.style = "defense"
+	var p = await panel_for(main,"scores")
+	await tap_card(p.tiles[2])
+	await tap_card(p.controls[1])
+	check(c.scores == [15,13,14,12,10,8],"Raise CON by swapping DEX")
+	check(ui.banner.stats.get_child(0).get_child(3).get_child(1).text == "15","Bonus in sidebar")
+	await tap_card(p.controls[0])
+	check(c.scores == before.scores,"Reverse swap")
+	await tap_card(p.controls[2])
+	var sorted = c.scores.duplicate()
+	sorted.sort()
+	check(sorted == p.ARRAY,"Shuffle preserves standard array")
+	await tap_card(p.controls[3])
+	check(c.scores == before.scores,"Reset scores")
+	p = await panel_for(main,"skills")
+	await tap_card(p.tiles[0])
+	check(c.skills.is_empty() and "Acolyte" in p.info.text,"Granted skills are read only")
+	await tap_card(p.tiles[2])
+	await tap_card(p.tiles[4])
+	await tap_card(p.tiles[3])
+	check(c.skills == ["Acrobatics","Athletics"] and "0 left" in p.controls[1].text,"Class skill cap")
+	await tap_card(p.controls[2])
+	check(p.page == 1,"Page skills")
+	p = await panel_for(main,"features")
+	await tap_card(p.controls[1])
+	await tap_card(p.tiles[1])
+	check(c.style == "dueling" and ui.rules.calculate(c).stats.Damage == 5,"Fighting style applies")
+	p = await panel_for(main,"gear")
+	var rect = p.grid.get_global_rect()
+	await tap_card(p.tiles[2])
+	check(c.gear == "bow" and ui.rules.calculate(c).stats.AC == 13,"Bow and leather armor")
+	await tap_card(p.tiles[0])
+	check(p.grid.get_global_rect() == rect,"Equipment frame stays fixed")
+	c["class"] = "wizard"
+	p = await panel_for(main,"skills")
+	check(p.invalid.size() == 2,"Old fighter skills flagged")
+	await tap_card(p.tiles[0])
+	check(c.skills.size() == 1,"Remove incompatible skill")
+	p = await panel_for(main,"spells")
+	for i in 4:
+		await tap_card(p.tiles[i])
+	check(c.cantrips.size() == 3,"Cantrip cap")
+	await tap_card(p.controls[2])
+	for i in 3:
+		await tap_card(p.tiles[i])
+	check(c.prepared.size() == 2 and c.cantrips.size() == 3,"Separate preparation cap")
+	c.level = 3
+	p = await panel_for(main,"spells")
+	await tap_card(p.controls[2])
+	await tap_card(p.controls[3])
+	await tap_card(p.tiles[2])
+	check("spell_misty_step" in c.prepared,"Higher tier on second page")
+	c.level = 1
+	p = await panel_for(main,"spells")
+	await tap_card(p.controls[2])
+	check("spell_misty_step" in p.invalid,"Unavailable spells flagged")
+	await tap_card(p.tiles[0])
+	check("spell_misty_step" not in c.prepared,"Remove unavailable spell")
+	c.clear()
+	c.merge(before)
+
 func run():
 	var store = Storage.new("user://test_" + str(Time.get_ticks_usec()))
 	check(store.prepare() == OK, "Create folders")
@@ -160,8 +250,9 @@ func run():
 				creator.go("race")
 				await process_frame
 				await process_frame
-				for kind in ["background","class"]:
-					await tap_card(creator.banner.forward)
+				for kind in ["race","background","class"]:
+					if kind != "race":
+						await tap_card(creator.banner.forward)
 					await process_frame
 					check(creator.stage == kind,"Navigate into " + kind)
 					var cards = main.box.get_child(0)
@@ -171,6 +262,7 @@ func run():
 						await tap_card(card)
 						check(creator.stage == kind and creator.c[kind] == creator.rules.options(kind,creator.c)[target].id,"Select " + kind)
 						check(cards == main.box.get_child(0),"Stable card grid")
+						await check_trait_layout(main)
 					var before = main.box.get_child(2).text
 					await tap_card(main.box.get_child(1).get_child(0))
 					check(main.box.get_child(2).text != before,"Show trait explanation")
@@ -186,6 +278,7 @@ func run():
 			else:
 				main.box.get_child(-1).pressed.emit()
 			check(main.page == "Home", "Return")
+	await check_choices(main)
 	var editor = main.creator
 	var pack_data = editor.rules.pack
 	for i in 3:

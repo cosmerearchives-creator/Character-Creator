@@ -53,23 +53,21 @@ func pick(key,value):
 	c[key] = value
 	refresh(true)
 
-func multi(key,value,limit):
-	var values = c[key].duplicate()
-	if value in values:
-		values.erase(value)
-	elif values.size() < limit:
-		values.append(value)
-	else:
-		notice = "Deselect an option first."
-		refresh(true)
-		return
-	notice = ""
-	pick(key,values)
+var description_height := 54
 
 func resize_cards():
+	var compact = host.scroll.size.y < 220
+	description_height = 38 if compact else 54
+	host.box.add_theme_constant_override("separation",2 if compact else 10)
+	if is_instance_valid(description_label) and description_label.is_inside_tree():
+		description_label.custom_minimum_size.y = description_height
+		fit_description()
+	var reserved: int = description_height + 60 + 2 * host.box.get_theme_constant("separation") + 2
+	if option_buttons.size() > 2:
+		reserved += 60
 	for card in option_buttons.values():
 		if is_instance_valid(card) and card.is_inside_tree():
-			card.custom_minimum_size.y = clampf(host.scroll.size.y - 111 - (60 if option_buttons.size() > 2 else 0),90,170)
+			card.custom_minimum_size.y = clampf(host.scroll.size.y - reserved,70,170)
 
 func option_cards():
 	option_buttons.clear()
@@ -108,7 +106,30 @@ func option_cards():
 	host.box.add_child(trait_strip)
 	host.label("",14,host.GOLD)
 	description_label = host.box.get_child(-1)
+	# Reserve the same space for a one-line summary and a wrapped explanation.
+	description_label.custom_minimum_size.y = description_height
+	description_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	description_label.add_theme_constant_override("line_spacing",0)
+	description_label.resized.connect(fit_description)
 	update_traits()
+
+func fit_description():
+	var width = description_label.size.x
+	if width <= 0:
+		return
+	var font = description_label.get_theme_font("font")
+	var chosen := 12
+	for point_size in [14,13]:
+		var bounds = font.get_multiline_string_size(description_label.text,HORIZONTAL_ALIGNMENT_CENTER,width,point_size)
+		if bounds.y <= description_height:
+			chosen = point_size
+			break
+	if description_label.get_theme_font_size("font_size") != chosen:
+		description_label.add_theme_font_size_override("font_size",chosen)
+
+func show_description(value):
+	description_label.text = value
+	fit_description()
 
 func change_page(direction):
 	var pages := ceili(option_buttons.size()/2.0)
@@ -129,7 +150,7 @@ func update_traits():
 	else:
 		summary = "Languages   ·   " + ", ".join(selected.languages)
 	var description = description_label
-	description.text = summary
+	show_description(summary)
 	for trait_data in selected.get("traits",[]):
 		var tile := Button.new()
 		tile.flat = true
@@ -144,7 +165,7 @@ func update_traits():
 		for state in ["normal","hover","pressed","focus"]:
 			tile.add_theme_stylebox_override(state,padding)
 		tile.draw.connect(banner.draw_trait.bind(tile,trait_data.icon))
-		tile.pressed.connect(func(): description.text = summary if description.text == trait_data.text else trait_data.text)
+		tile.pressed.connect(func(): show_description(summary if description.text == trait_data.text else trait_data.text))
 		trait_strip.add_child(tile)
 
 func select_option(id):
@@ -164,38 +185,6 @@ func select_option(id):
 			banner.populate_stats(rules.calculate(c))
 		update_traits()
 
-func equipment_choices(entries):
-	var key = stage
-	var grid := GridContainer.new()
-	grid.columns = mini(3,entries.size())
-	grid.add_theme_constant_override("h_separation",8)
-	host.box.add_child(grid)
-	for entry in entries:
-		var id = entry.id
-		var b := Button.new()
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y = 54
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.text = entry.name
-		banner.decorate(b,c[key]==id,16)
-		b.pressed.connect(pick.bind(key,id))
-		grid.add_child(b)
-	var current = rules.items.get(c[key],{})
-	if current in entries:
-		note(current.detail)
-	for entry in entries:
-		var id = entry.id
-		if id == c[key]:
-			continue
-		var proposal = c.duplicate(true)
-		proposal[key] = id
-		var change = rules.delta(proposal)
-		var title = entry.name
-		if change:
-			heading("Compare · " + title)
-			host.label(change,15,host.GOLD)
-		note(entry.detail)
-
 func field(key,title):
 	note(title)
 	var edit = LineEdit.new()
@@ -205,13 +194,6 @@ func field(key,title):
 	edit.add_theme_font_size_override("font_size",18)
 	edit.text_changed.connect(func(value): c[key] = value)
 	host.box.add_child(edit)
-
-func swap(index,value):
-	var scores = c.scores.duplicate()
-	var other = scores.find(value)
-	scores[other] = scores[index]
-	scores[index] = value
-	pick("scores",scores)
 
 func save():
 	var data = {"schema":1,"id":draft_id,"ruleset":rules.pack.id,"version":rules.pack.version,
@@ -226,7 +208,6 @@ func save():
 
 func draw_page():
 	var result = rules.calculate(c)
-	var s = result.stats
 	var stages = rules.stages()
 	var index = stages.find_custom(func(entry): return entry.id == stage)
 	if index < 0:
@@ -245,56 +226,13 @@ func draw_page():
 		"race","background","class":
 			option_cards()
 			return
-		"gear":
-			equipment_choices(rules.options(stage,c))
+		"scores","skills","features","spells","gear":
+			host.box.add_child(preload("res://ui/choices.gd").new(self))
+			return
 		"appearance":
 			note("Cosmetic notes have no effect on your statistics.")
 			field("appearance","Build, hair and distinguishing marks")
 			return
-		"scores":
-			note("Assign the standard array. Choosing a number swaps it with its current owner.")
-			for i in 6:
-				var key = rules.pack.attributes[i]
-				heading("%s  %d (%+d)" % [key,s[key],result.mods[key]])
-				var row = HBoxContainer.new()
-				host.box.add_child(row)
-				for value in [15,14,13,12,10,8]:
-					var b = Button.new()
-					b.text = str(value)
-					b.toggle_mode = true
-					b.button_pressed = value == c.scores[i]
-					b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-					b.custom_minimum_size = Vector2(48,50)
-					b.pressed.connect(swap.bind(i,value))
-					row.add_child(b)
-		"skills":
-			heading("Class skills · %d / 2" % c.skills.size())
-			note("Background · " + ", ".join(rules.items[c.background].skills))
-			var eligible = rules.skills_for(c)
-			for skill in c.skills:
-				if skill not in eligible:
-					button("Remove invalid · " + skill,multi.bind("skills",skill,2))
-			for skill in eligible:
-				button("%s  %+d" % [skill,s[skill] + (0 if skill in c.skills else s.Proficiency)],multi.bind("skills",skill,2),skill in c.skills)
-		"features":
-			for feature in result.features:
-				note(feature)
-			for style in rules.options("style",c):
-				card("style",style.id,style.name,style.detail)
-			note("No feat selection at these levels in this starter set.")
-		"spells":
-			heading("Cantrips · %d / 3" % c.cantrips.size())
-			for spell in rules.options("spell",c):
-				if spell.tier == 0:
-					button(spell.name,multi.bind("cantrips",spell.id,3),spell.id in c.cantrips)
-			heading("Prepared · %d / %d" % [c.prepared.size(),s.Prepared])
-			note("Starter spellbook · choose which spells to prepare.")
-			var book = rules.book(c.level)
-			for id in c.prepared:
-				if rules.items[id] not in book:
-					button("Remove · " + rules.items[id].name,multi.bind("prepared",id,s.Prepared))
-			for spell in book:
-				button(spell.name + " · " + spell.detail,multi.bind("prepared",spell.id,s.Prepared),spell.id in c.prepared)
 		"identity":
 			for key in ["name","alignment","personality","ideals","bonds","flaws","story"]:
 				field(key,key.capitalize())
@@ -341,12 +279,3 @@ func details(result):
 	heading("Skills")
 	for key in rules.pack.skills:
 		note("%s %+d  ·  %s" % [key,s[key],result.sources[key]])
-
-func card(key,id,title,description):
-	var proposal = c.duplicate(true)
-	proposal[key] = id
-	var change = rules.delta(proposal)
-	button(("✓  " if c[key] == id else "") + title, pick.bind(key,id), c[key] == id)
-	note(description)
-	if change:
-		host.label(change,15,host.GOLD)
