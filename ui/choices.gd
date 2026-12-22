@@ -83,7 +83,7 @@ func _init(controller):
 		b.draw.connect(paint.bind(b,i))
 		grid.add_child(b)
 		tiles.append(b)
-	rebuild()
+	set_tab(tab)
 
 func control(title,callback,width := 0):
 	var b := Button.new()
@@ -103,6 +103,12 @@ func turn(direction):
 func set_tab(value):
 	tab = value
 	page = 0
+	if value=="path":
+		var paths = rules.options("subclass",c)
+		var index = paths.find(rules.path(c))
+		page = maxi(0,floori(index/3.0))
+		if paths.size()==7 and index==5:
+			page = 2
 	rebuild()
 
 # Every group starts on a new page so that the arrows walk through all choices.
@@ -171,10 +177,15 @@ func rebuild():
 					if rules.items[id] not in entries:
 						invalid.append(id)
 						entries.push_front(rules.items[id])
+	var per_page = 3 if stage=="features" and tab=="path" else 6
 	if group.is_empty():
-		pages = maxi(1,ceili(entries.size()/6.0))
-	offset = 0 if group.size() else page*6
-	count = mini(6,entries.size()-offset)
+		pages = maxi(1,ceili(entries.size()/float(per_page)))
+	offset = 0 if group.size() else page*per_page
+	# Split seven domains into 3/2/2 to avoid a lone stretched portrait.
+	if per_page==3 and entries.size()==7 and page>0:
+		offset = 3 if page==1 else 5
+		per_page = 2
+	count = mini(per_page,entries.size()-offset)
 	grid.columns = 2 if count in [2,4] else 3
 	if stage == "features":
 		# Hold the height of two rows so that switching tabs never moves the frame.
@@ -245,8 +256,7 @@ func choose_feature(item) -> String:
 	return message
 
 func path_message(item) -> String:
-	var unlocks = item.features.map(func(f):return "L%d %s" % [f.level,f.name.replace("Channel Divinity: ","")])
-	return "%s\n%s" % [item.detail if c.level>=item.level else "Starts at level %d. " % item.level + item.detail,"  ·  ".join(unlocks)]
+	return "%s   ·   %s\n%s" % [item.name,"Starts at level %d." % item.level if c.level<item.level else "Level %d" % item.level,item.detail]
 
 # Returns a short reason when an entry cannot be used right now.
 func blocked(item,stats) -> String:
@@ -322,7 +332,7 @@ func refresh(message := ""):
 					if not message:
 						message = "Tap a trait to read its description."
 				"path":
-					frame.section.text = rules.items[c["class"]].path_title
+					frame.section.text = rules.items[c["class"]].path_title + where
 					if not message:
 						message = path_message(rules.path(c))
 				"picks":
@@ -424,7 +434,8 @@ func paint(b,i):
 		"features":
 			title = item.name
 			if tab == "path":
-				subtitle = "SRD" if item.source == "SRD" else "Original"
+				title = item.get("short",item.name)
+				subtitle = "Level %d" % item.level
 			var block = b.get_meta("blocked","")
 			if block:
 				subtitle = block

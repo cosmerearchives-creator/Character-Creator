@@ -140,13 +140,16 @@ func path_sheet(index: int):
 	return path_sheets[index]
 
 func draw_path(tile: Button, entry, area: Rect2) -> bool:
+	if not entry.has("portrait"):
+		return false
 	var sheet = path_sheet(int(entry.get("sheet",0)))
 	if sheet == null:
 		return false
-	var cell = sheet.get_size()/Vector2(4,3)
-	var slot = int(owner_ui.rules.items[entry.owner].portrait)
+	var columns = 2 if entry.sheet==3 else 4
+	var cell = sheet.get_size()/(Vector2(2,2) if columns==2 else Vector2(4,3))
+	var slot = int(entry.portrait)
 	var crop = area.size*minf((cell.x-6)/area.size.x,(cell.y-6)/area.size.y)
-	tile.draw_texture_rect_region(sheet,area,Rect2(cell*Vector2(slot%4,floori(slot/4.0))+(cell-crop)*Vector2(0.5,0.34),crop))
+	tile.draw_texture_rect_region(sheet,area,Rect2(cell*Vector2(slot%columns,floori(float(slot)/columns))+Vector2((cell.x-crop.x)*0.5,3),crop))
 	return true
 
 func draw_card(card: Button, entry):

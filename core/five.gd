@@ -25,7 +25,7 @@ func spell_label(state):
 
 func options(kind: String, state: Dictionary) -> Array:
 	var job = state["class"]
-	return pack.entries.filter(func(e): return e.kind == kind and e.get("owner",job) == job and job in e.get("classes",[job]))
+	return pack.entries.filter(func(e): return e.kind == kind and not e.get("legacy",false) and e.get("owner",job) == job and job in e.get("classes",[job]))
 
 func stages() -> Array:
 	return pack.stages.filter(func(s): return s.id != "spells" or casting(c))

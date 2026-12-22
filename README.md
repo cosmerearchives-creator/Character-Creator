@@ -108,9 +108,9 @@ The 2014 progression tables and spell tags adapt https://github.com/5e-bits/5e-d
 
 ## Paths, feats and class choices
 
-Traits has four tabs. Path selects one of three subclasses per class and can be set before it unlocks. Choices lists the active groups, such as fighting styles, expertise, metamagic, pact boons, invocations and Hunter techniques. Feats replaces one ability score improvement with a feat. Review > Level links to each tab and shows what is still open.
+Traits has four tabs. Path selects from all 40 subclasses across the 12 classes in the 2014 Player’s Handbook and can be set before it unlocks. Choices lists the active groups, such as fighting styles, expertise, metamagic, pact boons, invocations and Hunter techniques. Feats replaces one ability score improvement with a feat. Review > Level links to each tab and shows what is still open.
 
-The 2014 SRD contains one subclass per class and the Grappler feat. Entries marked SRD follow it in condensed form. Entries marked Original (24 paths and 15 feats) were written for this project and are mostly descriptive tags.
+The 2014 SRD contains one subclass per class and the Grappler feat. Entries marked SRD follow it in condensed form. The 28 additional PHB 2014 entries use original summaries and level-based feature tags. They extend beyond SRD coverage. Review before public distribution. The 24 original paths remain readable in older saves but are hidden from new selections. The 15 original feats remain available. Portraits use sheet and portrait (zero-based row-major slot) in ui/paths_0 through paths_3. Sheets 0–2 use 4×3 grids and sheet 3 uses 2×2.
 
 Data lives in content/srd.json. Kinds subclass, feat and option hold entries. The choices list defines each group with its class, optional path, counts by level and options. The source values trained and untrained build a group from skills. Entries can use requires (level, cantrip, pact, casting or a minimum score) and effects (hp per level, speed, initiative, passive, capacity, base_ac or an ability).
 

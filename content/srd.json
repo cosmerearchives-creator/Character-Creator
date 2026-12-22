@@ -8214,7 +8214,9 @@
           "text": "Below half HP, regain 5 + CON modifier HP at the start of each turn."
         }
       ],
-      "sheet": 0
+      "sheet": 0,
+      "portrait": 4,
+      "short": "Champion"
     },
     {
       "kind": "subclass",
@@ -8252,7 +8254,7 @@
           "text": "Rally once each day when you would fall."
         }
       ],
-      "sheet": 1
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -8290,12 +8292,12 @@
           "text": "Stay calm and untouched while surrounded."
         }
       ],
-      "sheet": 2
+      "legacy": true
     },
     {
       "kind": "subclass",
       "id": "path.berserker",
-      "name": "Berserker",
+      "name": "Path of the Berserker",
       "owner": "barbarian",
       "level": 3,
       "source": "SRD",
@@ -8323,7 +8325,9 @@
           "text": "React with a melee attack when a nearby creature damages you."
         }
       ],
-      "sheet": 0
+      "sheet": 0,
+      "portrait": 0,
+      "short": "Berserker"
     },
     {
       "kind": "subclass",
@@ -8356,7 +8360,7 @@
           "text": "Pin a foe you have knocked down."
         }
       ],
-      "sheet": 1
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -8389,12 +8393,12 @@
           "text": "Return to the fight when others would lie still."
         }
       ],
-      "sheet": 2
+      "legacy": true
     },
     {
       "kind": "subclass",
       "id": "path.lore",
-      "name": "Lore",
+      "name": "College of Lore",
       "owner": "bard",
       "level": 3,
       "source": "SRD",
@@ -8422,7 +8426,9 @@
           "text": "Spend Bardic Inspiration on your own ability check."
         }
       ],
-      "sheet": 0
+      "sheet": 0,
+      "portrait": 1,
+      "short": "Lore"
     },
     {
       "kind": "subclass",
@@ -8455,7 +8461,7 @@
           "text": "Maintain one invented identity without a flaw."
         }
       ],
-      "sheet": 1
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -8488,12 +8494,12 @@
           "text": "End a performance with a shaking crescendo."
         }
       ],
-      "sheet": 2
+      "legacy": true
     },
     {
       "kind": "subclass",
       "id": "path.life",
-      "name": "Life",
+      "name": "Life Domain",
       "owner": "cleric",
       "level": 1,
       "source": "SRD",
@@ -8531,7 +8537,9 @@
           "text": "Healing dice always count as their highest value."
         }
       ],
-      "sheet": 0
+      "sheet": 0,
+      "portrait": 2,
+      "short": "Life"
     },
     {
       "kind": "subclass",
@@ -8574,7 +8582,7 @@
           "text": "Any shelter you bless becomes hallowed ground."
         }
       ],
-      "sheet": 1
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -8617,12 +8625,12 @@
           "text": "Find the meeting point of any two journeys."
         }
       ],
-      "sheet": 2
+      "legacy": true
     },
     {
       "kind": "subclass",
       "id": "path.land",
-      "name": "Land",
+      "name": "Circle of the Land",
       "owner": "druid",
       "level": 2,
       "source": "SRD",
@@ -8655,7 +8663,9 @@
           "text": "Beasts and plants hesitate to attack you."
         }
       ],
-      "sheet": 0
+      "sheet": 0,
+      "portrait": 3,
+      "short": "Land"
     },
     {
       "kind": "subclass",
@@ -8693,7 +8703,7 @@
           "text": "Call a surge that reshapes the shore."
         }
       ],
-      "sheet": 1
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -8731,12 +8741,12 @@
           "text": "Wake a grove to stand guard."
         }
       ],
-      "sheet": 2
+      "legacy": true
     },
     {
       "kind": "subclass",
       "id": "path.open_hand",
-      "name": "Open Hand",
+      "name": "Way of the Open Hand",
       "owner": "monk",
       "level": 3,
       "source": "SRD",
@@ -8764,7 +8774,9 @@
           "text": "Plant lethal vibrations with a touch and release them later."
         }
       ],
-      "sheet": 0
+      "sheet": 0,
+      "portrait": 5,
+      "short": "Open Hand"
     },
     {
       "kind": "subclass",
@@ -8797,7 +8809,7 @@
           "text": "Let go of every distraction for one perfect moment."
         }
       ],
-      "sheet": 1
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -8830,12 +8842,12 @@
           "text": "One blow silences everything around it."
         }
       ],
-      "sheet": 2
+      "legacy": true
     },
     {
       "kind": "subclass",
       "id": "path.devotion",
-      "name": "Devotion",
+      "name": "Oath of Devotion",
       "owner": "paladin",
       "level": 3,
       "source": "SRD",
@@ -8868,7 +8880,9 @@
           "text": "Shine with sunlight that burns enemies for one minute."
         }
       ],
-      "sheet": 0
+      "sheet": 0,
+      "portrait": 6,
+      "short": "Devotion"
     },
     {
       "kind": "subclass",
@@ -8906,7 +8920,7 @@
           "text": "Become a beacon seen for miles."
         }
       ],
-      "sheet": 1
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -8944,7 +8958,7 @@
           "text": "For one minute nothing passes without your leave."
         }
       ],
-      "sheet": 2
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -8977,7 +8991,9 @@
           "text": "Choose a final defense under Choices."
         }
       ],
-      "sheet": 0
+      "sheet": 0,
+      "portrait": 7,
+      "short": "Hunter"
     },
     {
       "kind": "subclass",
@@ -9010,7 +9026,7 @@
           "text": "Move with the leading edge of a storm."
         }
       ],
-      "sheet": 1
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -9043,7 +9059,7 @@
           "text": "No maze or magic can confuse your bearings."
         }
       ],
-      "sheet": 2
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -9081,7 +9097,9 @@
           "text": "Take two turns in the first round of combat."
         }
       ],
-      "sheet": 0
+      "sheet": 0,
+      "portrait": 8,
+      "short": "Thief"
     },
     {
       "kind": "subclass",
@@ -9119,7 +9137,7 @@
           "text": "Be elsewhere before the alarm sounds."
         }
       ],
-      "sheet": 1
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -9157,12 +9175,12 @@
           "text": "Stake everything on one impossible move."
         }
       ],
-      "sheet": 2
+      "legacy": true
     },
     {
       "kind": "subclass",
       "id": "path.draconic",
-      "name": "Draconic",
+      "name": "Draconic Bloodline",
       "owner": "sorcerer",
       "level": 1,
       "source": "SRD",
@@ -9202,7 +9220,9 @@
         "hp": 1,
         "base_ac": 13
       },
-      "sheet": 0
+      "sheet": 0,
+      "portrait": 9,
+      "short": "Draconic Bloodline"
     },
     {
       "kind": "subclass",
@@ -9240,7 +9260,7 @@
           "text": "Bring a fragment of the sky to earth."
         }
       ],
-      "sheet": 1
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -9278,12 +9298,12 @@
           "text": "Every echo speaks at once."
         }
       ],
-      "sheet": 2
+      "legacy": true
     },
     {
       "kind": "subclass",
       "id": "path.fiend",
-      "name": "Fiend",
+      "name": "The Fiend",
       "owner": "warlock",
       "level": 1,
       "source": "SRD",
@@ -9311,7 +9331,9 @@
           "text": "Send a creature you hit through the lower planes."
         }
       ],
-      "sheet": 0
+      "sheet": 0,
+      "portrait": 10,
+      "short": "The Fiend"
     },
     {
       "kind": "subclass",
@@ -9344,7 +9366,7 @@
           "text": "Move a boundary that seemed fixed."
         }
       ],
-      "sheet": 1
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -9377,12 +9399,12 @@
           "text": "Show someone the end of the world, briefly."
         }
       ],
-      "sheet": 2
+      "legacy": true
     },
     {
       "kind": "subclass",
       "id": "path.evocation",
-      "name": "Evocation",
+      "name": "School of Evocation",
       "owner": "wizard",
       "level": 2,
       "source": "SRD",
@@ -9415,7 +9437,9 @@
           "text": "Maximize damage of a spell of 5th level or lower."
         }
       ],
-      "sheet": 0
+      "sheet": 0,
+      "portrait": 11,
+      "short": "Evocation"
     },
     {
       "kind": "subclass",
@@ -9453,7 +9477,7 @@
           "text": "Create one lasting work of power."
         }
       ],
-      "sheet": 1
+      "legacy": true
     },
     {
       "kind": "subclass",
@@ -9491,7 +9515,7 @@
           "text": "Banish darkness across a wide area."
         }
       ],
-      "sheet": 2
+      "legacy": true
     },
     {
       "kind": "option",
@@ -10324,6 +10348,1126 @@
       "requires": {
         "CHA": 13
       }
+    },
+    {
+      "kind": "subclass",
+      "id": "path.totem",
+      "name": "Path of the Totem Warrior",
+      "owner": "barbarian",
+      "level": 3,
+      "source": "PHB 2014",
+      "detail": "Draw strength from animal spirits.",
+      "features": [
+        {
+          "level": 3,
+          "name": "Spirit Seeker",
+          "text": "Path of the Totem Warrior · Level 3 · Spirit Seeker"
+        },
+        {
+          "level": 3,
+          "name": "Totem Spirit",
+          "text": "Path of the Totem Warrior · Level 3 · Totem Spirit"
+        },
+        {
+          "level": 6,
+          "name": "Aspect of the Beast",
+          "text": "Path of the Totem Warrior · Level 6 · Aspect of the Beast"
+        },
+        {
+          "level": 10,
+          "name": "Spirit Walker",
+          "text": "Path of the Totem Warrior · Level 10 · Spirit Walker"
+        },
+        {
+          "level": 14,
+          "name": "Totemic Attunement",
+          "text": "Path of the Totem Warrior · Level 14 · Totemic Attunement"
+        }
+      ],
+      "icon": 6,
+      "sheet": 1,
+      "portrait": 0,
+      "short": "Totem Warrior"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.valor",
+      "name": "College of Valor",
+      "owner": "bard",
+      "level": 3,
+      "source": "PHB 2014",
+      "detail": "Inspire allies in battle through song.",
+      "features": [
+        {
+          "level": 3,
+          "name": "Bonus Proficiencies",
+          "text": "College of Valor · Level 3 · Bonus Proficiencies"
+        },
+        {
+          "level": 3,
+          "name": "Combat Inspiration",
+          "text": "College of Valor · Level 3 · Combat Inspiration"
+        },
+        {
+          "level": 6,
+          "name": "Extra Attack",
+          "text": "College of Valor · Level 6 · Extra Attack"
+        },
+        {
+          "level": 14,
+          "name": "Battle Magic",
+          "text": "College of Valor · Level 14 · Battle Magic"
+        }
+      ],
+      "icon": 6,
+      "sheet": 1,
+      "portrait": 1,
+      "short": "Valor"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.knowledge",
+      "name": "Knowledge Domain",
+      "owner": "cleric",
+      "level": 1,
+      "source": "PHB 2014",
+      "detail": "Uncover secrets and read minds.",
+      "features": [
+        {
+          "level": 1,
+          "name": "Blessings of Knowledge",
+          "text": "Knowledge Domain · Level 1 · Blessings of Knowledge"
+        },
+        {
+          "level": 2,
+          "name": "Knowledge of the Ages",
+          "text": "Knowledge Domain · Level 2 · Knowledge of the Ages"
+        },
+        {
+          "level": 6,
+          "name": "Read Thoughts",
+          "text": "Knowledge Domain · Level 6 · Read Thoughts"
+        },
+        {
+          "level": 8,
+          "name": "Potent Spellcasting",
+          "text": "Knowledge Domain · Level 8 · Potent Spellcasting"
+        },
+        {
+          "level": 17,
+          "name": "Visions of the Past",
+          "text": "Knowledge Domain · Level 17 · Visions of the Past"
+        }
+      ],
+      "icon": 6,
+      "sheet": 1,
+      "portrait": 2,
+      "short": "Knowledge"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.light",
+      "name": "Light Domain",
+      "owner": "cleric",
+      "level": 1,
+      "source": "PHB 2014",
+      "detail": "Turn sunlight into a shield or a weapon.",
+      "features": [
+        {
+          "level": 1,
+          "name": "Bonus Cantrip",
+          "text": "Light Domain · Level 1 · Bonus Cantrip"
+        },
+        {
+          "level": 1,
+          "name": "Warding Flare",
+          "text": "Light Domain · Level 1 · Warding Flare"
+        },
+        {
+          "level": 2,
+          "name": "Radiance of the Dawn",
+          "text": "Light Domain · Level 2 · Radiance of the Dawn"
+        },
+        {
+          "level": 6,
+          "name": "Improved Flare",
+          "text": "Light Domain · Level 6 · Improved Flare"
+        },
+        {
+          "level": 8,
+          "name": "Potent Spellcasting",
+          "text": "Light Domain · Level 8 · Potent Spellcasting"
+        },
+        {
+          "level": 17,
+          "name": "Corona of Light",
+          "text": "Light Domain · Level 17 · Corona of Light"
+        }
+      ],
+      "icon": 6,
+      "sheet": 1,
+      "portrait": 3,
+      "short": "Light"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.nature",
+      "name": "Nature Domain",
+      "owner": "cleric",
+      "level": 1,
+      "source": "PHB 2014",
+      "detail": "Protect the wilderness and its creatures.",
+      "features": [
+        {
+          "level": 1,
+          "name": "Acolyte of Nature",
+          "text": "Nature Domain · Level 1 · Acolyte of Nature"
+        },
+        {
+          "level": 1,
+          "name": "Bonus Proficiency",
+          "text": "Nature Domain · Level 1 · Bonus Proficiency"
+        },
+        {
+          "level": 2,
+          "name": "Charm Animals and Plants",
+          "text": "Nature Domain · Level 2 · Charm Animals and Plants"
+        },
+        {
+          "level": 6,
+          "name": "Dampen Elements",
+          "text": "Nature Domain · Level 6 · Dampen Elements"
+        },
+        {
+          "level": 8,
+          "name": "Divine Strike",
+          "text": "Nature Domain · Level 8 · Divine Strike"
+        },
+        {
+          "level": 17,
+          "name": "Master of Nature",
+          "text": "Nature Domain · Level 17 · Master of Nature"
+        }
+      ],
+      "icon": 6,
+      "sheet": 1,
+      "portrait": 4,
+      "short": "Nature"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.tempest",
+      "name": "Tempest Domain",
+      "owner": "cleric",
+      "level": 1,
+      "source": "PHB 2014",
+      "detail": "Call down thunder and lightning.",
+      "features": [
+        {
+          "level": 1,
+          "name": "Bonus Proficiencies",
+          "text": "Tempest Domain · Level 1 · Bonus Proficiencies"
+        },
+        {
+          "level": 1,
+          "name": "Wrath of the Storm",
+          "text": "Tempest Domain · Level 1 · Wrath of the Storm"
+        },
+        {
+          "level": 2,
+          "name": "Destructive Wrath",
+          "text": "Tempest Domain · Level 2 · Destructive Wrath"
+        },
+        {
+          "level": 6,
+          "name": "Thunderbolt Strike",
+          "text": "Tempest Domain · Level 6 · Thunderbolt Strike"
+        },
+        {
+          "level": 8,
+          "name": "Divine Strike",
+          "text": "Tempest Domain · Level 8 · Divine Strike"
+        },
+        {
+          "level": 17,
+          "name": "Stormborn",
+          "text": "Tempest Domain · Level 17 · Stormborn"
+        }
+      ],
+      "icon": 6,
+      "sheet": 1,
+      "portrait": 5,
+      "short": "Tempest"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.trickery",
+      "name": "Trickery Domain",
+      "owner": "cleric",
+      "level": 1,
+      "source": "PHB 2014",
+      "detail": "Mislead enemies with illusion and stealth.",
+      "features": [
+        {
+          "level": 1,
+          "name": "Blessing of the Trickster",
+          "text": "Trickery Domain · Level 1 · Blessing of the Trickster"
+        },
+        {
+          "level": 2,
+          "name": "Invoke Duplicity",
+          "text": "Trickery Domain · Level 2 · Invoke Duplicity"
+        },
+        {
+          "level": 6,
+          "name": "Cloak of Shadows",
+          "text": "Trickery Domain · Level 6 · Cloak of Shadows"
+        },
+        {
+          "level": 8,
+          "name": "Divine Strike",
+          "text": "Trickery Domain · Level 8 · Divine Strike"
+        },
+        {
+          "level": 17,
+          "name": "Improved Duplicity",
+          "text": "Trickery Domain · Level 17 · Improved Duplicity"
+        }
+      ],
+      "icon": 6,
+      "sheet": 1,
+      "portrait": 6,
+      "short": "Trickery"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.war",
+      "name": "War Domain",
+      "owner": "cleric",
+      "level": 1,
+      "source": "PHB 2014",
+      "detail": "Guide allies’ attacks through faith.",
+      "features": [
+        {
+          "level": 1,
+          "name": "Bonus Proficiencies",
+          "text": "War Domain · Level 1 · Bonus Proficiencies"
+        },
+        {
+          "level": 1,
+          "name": "War Priest",
+          "text": "War Domain · Level 1 · War Priest"
+        },
+        {
+          "level": 2,
+          "name": "Guided Strike",
+          "text": "War Domain · Level 2 · Guided Strike"
+        },
+        {
+          "level": 6,
+          "name": "War God’s Blessing",
+          "text": "War Domain · Level 6 · War God’s Blessing"
+        },
+        {
+          "level": 8,
+          "name": "Divine Strike",
+          "text": "War Domain · Level 8 · Divine Strike"
+        },
+        {
+          "level": 17,
+          "name": "Avatar of Battle",
+          "text": "War Domain · Level 17 · Avatar of Battle"
+        }
+      ],
+      "icon": 6,
+      "sheet": 1,
+      "portrait": 7,
+      "short": "War"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.moon",
+      "name": "Circle of the Moon",
+      "owner": "druid",
+      "level": 2,
+      "source": "PHB 2014",
+      "detail": "Transform into powerful beasts.",
+      "features": [
+        {
+          "level": 2,
+          "name": "Combat Wild Shape",
+          "text": "Circle of the Moon · Level 2 · Combat Wild Shape"
+        },
+        {
+          "level": 2,
+          "name": "Circle Forms",
+          "text": "Circle of the Moon · Level 2 · Circle Forms"
+        },
+        {
+          "level": 6,
+          "name": "Primal Strike",
+          "text": "Circle of the Moon · Level 6 · Primal Strike"
+        },
+        {
+          "level": 10,
+          "name": "Elemental Wild Shape",
+          "text": "Circle of the Moon · Level 10 · Elemental Wild Shape"
+        },
+        {
+          "level": 14,
+          "name": "Thousand Forms",
+          "text": "Circle of the Moon · Level 14 · Thousand Forms"
+        }
+      ],
+      "icon": 6,
+      "sheet": 1,
+      "portrait": 8,
+      "short": "Moon"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.battle_master",
+      "name": "Battle Master",
+      "owner": "fighter",
+      "level": 3,
+      "source": "PHB 2014",
+      "detail": "Use maneuvers to control the fight.",
+      "features": [
+        {
+          "level": 3,
+          "name": "Combat Superiority",
+          "text": "Battle Master · Level 3 · Combat Superiority"
+        },
+        {
+          "level": 3,
+          "name": "Student of War",
+          "text": "Battle Master · Level 3 · Student of War"
+        },
+        {
+          "level": 7,
+          "name": "Know Your Enemy",
+          "text": "Battle Master · Level 7 · Know Your Enemy"
+        },
+        {
+          "level": 10,
+          "name": "Improved Combat Superiority",
+          "text": "Battle Master · Level 10 · Improved Combat Superiority"
+        },
+        {
+          "level": 15,
+          "name": "Relentless",
+          "text": "Battle Master · Level 15 · Relentless"
+        },
+        {
+          "level": 18,
+          "name": "Superiority Dice (d12)",
+          "text": "Battle Master · Level 18 · Superiority Dice (d12)"
+        }
+      ],
+      "icon": 6,
+      "sheet": 1,
+      "portrait": 9,
+      "short": "Battle Master"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.eldritch_knight",
+      "name": "Eldritch Knight",
+      "owner": "fighter",
+      "level": 3,
+      "source": "PHB 2014",
+      "detail": "Combine weapon training and wizard magic.",
+      "features": [
+        {
+          "level": 3,
+          "name": "Spellcasting",
+          "text": "Eldritch Knight · Level 3 · Spellcasting"
+        },
+        {
+          "level": 3,
+          "name": "Weapon Bond",
+          "text": "Eldritch Knight · Level 3 · Weapon Bond"
+        },
+        {
+          "level": 7,
+          "name": "War Magic",
+          "text": "Eldritch Knight · Level 7 · War Magic"
+        },
+        {
+          "level": 10,
+          "name": "Eldritch Strike",
+          "text": "Eldritch Knight · Level 10 · Eldritch Strike"
+        },
+        {
+          "level": 15,
+          "name": "Arcane Charge",
+          "text": "Eldritch Knight · Level 15 · Arcane Charge"
+        },
+        {
+          "level": 18,
+          "name": "Improved War Magic",
+          "text": "Eldritch Knight · Level 18 · Improved War Magic"
+        }
+      ],
+      "icon": 6,
+      "sheet": 1,
+      "portrait": 10,
+      "short": "Eldritch Knight"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.shadow",
+      "name": "Way of Shadow",
+      "owner": "monk",
+      "level": 3,
+      "source": "PHB 2014",
+      "detail": "Move unseen through darkness.",
+      "features": [
+        {
+          "level": 3,
+          "name": "Shadow Arts",
+          "text": "Way of Shadow · Level 3 · Shadow Arts"
+        },
+        {
+          "level": 6,
+          "name": "Shadow Step",
+          "text": "Way of Shadow · Level 6 · Shadow Step"
+        },
+        {
+          "level": 11,
+          "name": "Cloak of Shadows",
+          "text": "Way of Shadow · Level 11 · Cloak of Shadows"
+        },
+        {
+          "level": 17,
+          "name": "Opportunist",
+          "text": "Way of Shadow · Level 17 · Opportunist"
+        }
+      ],
+      "icon": 6,
+      "sheet": 1,
+      "portrait": 11,
+      "short": "Shadow"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.four_elements",
+      "name": "Way of the Four Elements",
+      "owner": "monk",
+      "level": 3,
+      "source": "PHB 2014",
+      "detail": "Shape the elements with ki.",
+      "features": [
+        {
+          "level": 3,
+          "name": "Disciple of the Elements",
+          "text": "Way of the Four Elements · Level 3 · Disciple of the Elements"
+        },
+        {
+          "level": 6,
+          "name": "Elemental Discipline II",
+          "text": "Way of the Four Elements · Level 6 · Elemental Discipline II"
+        },
+        {
+          "level": 11,
+          "name": "Elemental Discipline III",
+          "text": "Way of the Four Elements · Level 11 · Elemental Discipline III"
+        },
+        {
+          "level": 17,
+          "name": "Elemental Discipline IV",
+          "text": "Way of the Four Elements · Level 17 · Elemental Discipline IV"
+        }
+      ],
+      "icon": 6,
+      "sheet": 2,
+      "portrait": 0,
+      "short": "Four Elements"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.ancients",
+      "name": "Oath of the Ancients",
+      "owner": "paladin",
+      "level": 3,
+      "source": "PHB 2014",
+      "detail": "Guard life and shelter allies from magic.",
+      "features": [
+        {
+          "level": 3,
+          "name": "Nature’s Wrath",
+          "text": "Oath of the Ancients · Level 3 · Nature’s Wrath"
+        },
+        {
+          "level": 3,
+          "name": "Turn the Faithless",
+          "text": "Oath of the Ancients · Level 3 · Turn the Faithless"
+        },
+        {
+          "level": 7,
+          "name": "Aura of Warding",
+          "text": "Oath of the Ancients · Level 7 · Aura of Warding"
+        },
+        {
+          "level": 15,
+          "name": "Undying Sentinel",
+          "text": "Oath of the Ancients · Level 15 · Undying Sentinel"
+        },
+        {
+          "level": 20,
+          "name": "Elder Champion",
+          "text": "Oath of the Ancients · Level 20 · Elder Champion"
+        }
+      ],
+      "icon": 6,
+      "sheet": 2,
+      "portrait": 1,
+      "short": "Ancients"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.vengeance",
+      "name": "Oath of Vengeance",
+      "owner": "paladin",
+      "level": 3,
+      "source": "PHB 2014",
+      "detail": "Pursue a sworn enemy without respite.",
+      "features": [
+        {
+          "level": 3,
+          "name": "Abjure Enemy",
+          "text": "Oath of Vengeance · Level 3 · Abjure Enemy"
+        },
+        {
+          "level": 3,
+          "name": "Vow of Enmity",
+          "text": "Oath of Vengeance · Level 3 · Vow of Enmity"
+        },
+        {
+          "level": 7,
+          "name": "Relentless Avenger",
+          "text": "Oath of Vengeance · Level 7 · Relentless Avenger"
+        },
+        {
+          "level": 15,
+          "name": "Soul of Vengeance",
+          "text": "Oath of Vengeance · Level 15 · Soul of Vengeance"
+        },
+        {
+          "level": 20,
+          "name": "Avenging Angel",
+          "text": "Oath of Vengeance · Level 20 · Avenging Angel"
+        }
+      ],
+      "icon": 6,
+      "sheet": 2,
+      "portrait": 2,
+      "short": "Vengeance"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.beast_master",
+      "name": "Beast Master",
+      "owner": "ranger",
+      "level": 3,
+      "source": "PHB 2014",
+      "detail": "Fight alongside an animal companion.",
+      "features": [
+        {
+          "level": 3,
+          "name": "Ranger’s Companion",
+          "text": "Beast Master · Level 3 · Ranger’s Companion"
+        },
+        {
+          "level": 7,
+          "name": "Exceptional Training",
+          "text": "Beast Master · Level 7 · Exceptional Training"
+        },
+        {
+          "level": 11,
+          "name": "Bestial Fury",
+          "text": "Beast Master · Level 11 · Bestial Fury"
+        },
+        {
+          "level": 15,
+          "name": "Share Spells",
+          "text": "Beast Master · Level 15 · Share Spells"
+        }
+      ],
+      "icon": 6,
+      "sheet": 2,
+      "portrait": 3,
+      "short": "Beast Master"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.assassin",
+      "name": "Assassin",
+      "owner": "rogue",
+      "level": 3,
+      "source": "PHB 2014",
+      "detail": "Strike from cover and pass in disguise.",
+      "features": [
+        {
+          "level": 3,
+          "name": "Bonus Proficiencies",
+          "text": "Assassin · Level 3 · Bonus Proficiencies"
+        },
+        {
+          "level": 3,
+          "name": "Assassinate",
+          "text": "Assassin · Level 3 · Assassinate"
+        },
+        {
+          "level": 9,
+          "name": "Infiltration Expertise",
+          "text": "Assassin · Level 9 · Infiltration Expertise"
+        },
+        {
+          "level": 13,
+          "name": "Impostor",
+          "text": "Assassin · Level 13 · Impostor"
+        },
+        {
+          "level": 17,
+          "name": "Death Strike",
+          "text": "Assassin · Level 17 · Death Strike"
+        }
+      ],
+      "icon": 6,
+      "sheet": 2,
+      "portrait": 4,
+      "short": "Assassin"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.arcane_trickster",
+      "name": "Arcane Trickster",
+      "owner": "rogue",
+      "level": 3,
+      "source": "PHB 2014",
+      "detail": "Mix stealth with illusion and enchantment.",
+      "features": [
+        {
+          "level": 3,
+          "name": "Spellcasting",
+          "text": "Arcane Trickster · Level 3 · Spellcasting"
+        },
+        {
+          "level": 3,
+          "name": "Mage Hand Legerdemain",
+          "text": "Arcane Trickster · Level 3 · Mage Hand Legerdemain"
+        },
+        {
+          "level": 9,
+          "name": "Magical Ambush",
+          "text": "Arcane Trickster · Level 9 · Magical Ambush"
+        },
+        {
+          "level": 13,
+          "name": "Versatile Trickster",
+          "text": "Arcane Trickster · Level 13 · Versatile Trickster"
+        },
+        {
+          "level": 17,
+          "name": "Spell Thief",
+          "text": "Arcane Trickster · Level 17 · Spell Thief"
+        }
+      ],
+      "icon": 6,
+      "sheet": 2,
+      "portrait": 5,
+      "short": "Arcane Trickster"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.wild_magic",
+      "name": "Wild Magic",
+      "owner": "sorcerer",
+      "level": 1,
+      "source": "PHB 2014",
+      "detail": "Harness unpredictable surges of power.",
+      "features": [
+        {
+          "level": 1,
+          "name": "Wild Magic Surge",
+          "text": "Wild Magic · Level 1 · Wild Magic Surge"
+        },
+        {
+          "level": 1,
+          "name": "Tides of Chaos",
+          "text": "Wild Magic · Level 1 · Tides of Chaos"
+        },
+        {
+          "level": 6,
+          "name": "Bend Luck",
+          "text": "Wild Magic · Level 6 · Bend Luck"
+        },
+        {
+          "level": 14,
+          "name": "Controlled Chaos",
+          "text": "Wild Magic · Level 14 · Controlled Chaos"
+        },
+        {
+          "level": 18,
+          "name": "Spell Bombardment",
+          "text": "Wild Magic · Level 18 · Spell Bombardment"
+        }
+      ],
+      "icon": 6,
+      "sheet": 2,
+      "portrait": 6,
+      "short": "Wild Magic"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.archfey",
+      "name": "The Archfey",
+      "owner": "warlock",
+      "level": 1,
+      "source": "PHB 2014",
+      "detail": "Bargain for powers of charm and terror.",
+      "features": [
+        {
+          "level": 1,
+          "name": "Fey Presence",
+          "text": "The Archfey · Level 1 · Fey Presence"
+        },
+        {
+          "level": 6,
+          "name": "Misty Escape",
+          "text": "The Archfey · Level 6 · Misty Escape"
+        },
+        {
+          "level": 10,
+          "name": "Beguiling Defenses",
+          "text": "The Archfey · Level 10 · Beguiling Defenses"
+        },
+        {
+          "level": 14,
+          "name": "Dark Delirium",
+          "text": "The Archfey · Level 14 · Dark Delirium"
+        }
+      ],
+      "icon": 6,
+      "sheet": 2,
+      "portrait": 7,
+      "short": "The Archfey"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.great_old_one",
+      "name": "The Great Old One",
+      "owner": "warlock",
+      "level": 1,
+      "source": "PHB 2014",
+      "detail": "Reach minds through an alien patron.",
+      "features": [
+        {
+          "level": 1,
+          "name": "Awakened Mind",
+          "text": "The Great Old One · Level 1 · Awakened Mind"
+        },
+        {
+          "level": 6,
+          "name": "Entropic Ward",
+          "text": "The Great Old One · Level 6 · Entropic Ward"
+        },
+        {
+          "level": 10,
+          "name": "Thought Shield",
+          "text": "The Great Old One · Level 10 · Thought Shield"
+        },
+        {
+          "level": 14,
+          "name": "Create Thrall",
+          "text": "The Great Old One · Level 14 · Create Thrall"
+        }
+      ],
+      "icon": 6,
+      "sheet": 2,
+      "portrait": 8,
+      "short": "The Great Old One"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.abjuration",
+      "name": "School of Abjuration",
+      "owner": "wizard",
+      "level": 2,
+      "source": "PHB 2014",
+      "detail": "Ward allies and unravel hostile spells.",
+      "features": [
+        {
+          "level": 2,
+          "name": "Abjuration Savant",
+          "text": "School of Abjuration · Level 2 · Abjuration Savant"
+        },
+        {
+          "level": 2,
+          "name": "Arcane Ward",
+          "text": "School of Abjuration · Level 2 · Arcane Ward"
+        },
+        {
+          "level": 6,
+          "name": "Projected Ward",
+          "text": "School of Abjuration · Level 6 · Projected Ward"
+        },
+        {
+          "level": 10,
+          "name": "Improved Abjuration",
+          "text": "School of Abjuration · Level 10 · Improved Abjuration"
+        },
+        {
+          "level": 14,
+          "name": "Spell Resistance",
+          "text": "School of Abjuration · Level 14 · Spell Resistance"
+        }
+      ],
+      "icon": 6,
+      "sheet": 2,
+      "portrait": 9,
+      "short": "Abjuration"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.conjuration",
+      "name": "School of Conjuration",
+      "owner": "wizard",
+      "level": 2,
+      "source": "PHB 2014",
+      "detail": "Summon creatures and cross space.",
+      "features": [
+        {
+          "level": 2,
+          "name": "Conjuration Savant",
+          "text": "School of Conjuration · Level 2 · Conjuration Savant"
+        },
+        {
+          "level": 2,
+          "name": "Minor Conjuration",
+          "text": "School of Conjuration · Level 2 · Minor Conjuration"
+        },
+        {
+          "level": 6,
+          "name": "Benign Transposition",
+          "text": "School of Conjuration · Level 6 · Benign Transposition"
+        },
+        {
+          "level": 10,
+          "name": "Focused Conjuration",
+          "text": "School of Conjuration · Level 10 · Focused Conjuration"
+        },
+        {
+          "level": 14,
+          "name": "Durable Summons",
+          "text": "School of Conjuration · Level 14 · Durable Summons"
+        }
+      ],
+      "icon": 6,
+      "sheet": 2,
+      "portrait": 10,
+      "short": "Conjuration"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.divination",
+      "name": "School of Divination",
+      "owner": "wizard",
+      "level": 2,
+      "source": "PHB 2014",
+      "detail": "Foresee outcomes and glimpse the unseen.",
+      "features": [
+        {
+          "level": 2,
+          "name": "Divination Savant",
+          "text": "School of Divination · Level 2 · Divination Savant"
+        },
+        {
+          "level": 2,
+          "name": "Portent",
+          "text": "School of Divination · Level 2 · Portent"
+        },
+        {
+          "level": 6,
+          "name": "Expert Divination",
+          "text": "School of Divination · Level 6 · Expert Divination"
+        },
+        {
+          "level": 10,
+          "name": "The Third Eye",
+          "text": "School of Divination · Level 10 · The Third Eye"
+        },
+        {
+          "level": 14,
+          "name": "Greater Portent",
+          "text": "School of Divination · Level 14 · Greater Portent"
+        }
+      ],
+      "icon": 6,
+      "sheet": 2,
+      "portrait": 11,
+      "short": "Divination"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.enchantment",
+      "name": "School of Enchantment",
+      "owner": "wizard",
+      "level": 2,
+      "source": "PHB 2014",
+      "detail": "Influence attention, emotions and memory.",
+      "features": [
+        {
+          "level": 2,
+          "name": "Enchantment Savant",
+          "text": "School of Enchantment · Level 2 · Enchantment Savant"
+        },
+        {
+          "level": 2,
+          "name": "Hypnotic Gaze",
+          "text": "School of Enchantment · Level 2 · Hypnotic Gaze"
+        },
+        {
+          "level": 6,
+          "name": "Instinctive Charm",
+          "text": "School of Enchantment · Level 6 · Instinctive Charm"
+        },
+        {
+          "level": 10,
+          "name": "Split Enchantment",
+          "text": "School of Enchantment · Level 10 · Split Enchantment"
+        },
+        {
+          "level": 14,
+          "name": "Alter Memories",
+          "text": "School of Enchantment · Level 14 · Alter Memories"
+        }
+      ],
+      "icon": 6,
+      "sheet": 3,
+      "portrait": 0,
+      "short": "Enchantment"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.illusion",
+      "name": "School of Illusion",
+      "owner": "wizard",
+      "level": 2,
+      "source": "PHB 2014",
+      "detail": "Give substance to convincing mirages.",
+      "features": [
+        {
+          "level": 2,
+          "name": "Illusion Savant",
+          "text": "School of Illusion · Level 2 · Illusion Savant"
+        },
+        {
+          "level": 2,
+          "name": "Improved Minor Illusion",
+          "text": "School of Illusion · Level 2 · Improved Minor Illusion"
+        },
+        {
+          "level": 6,
+          "name": "Malleable Illusions",
+          "text": "School of Illusion · Level 6 · Malleable Illusions"
+        },
+        {
+          "level": 10,
+          "name": "Illusory Self",
+          "text": "School of Illusion · Level 10 · Illusory Self"
+        },
+        {
+          "level": 14,
+          "name": "Illusory Reality",
+          "text": "School of Illusion · Level 14 · Illusory Reality"
+        }
+      ],
+      "icon": 6,
+      "sheet": 3,
+      "portrait": 1,
+      "short": "Illusion"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.necromancy",
+      "name": "School of Necromancy",
+      "owner": "wizard",
+      "level": 2,
+      "source": "PHB 2014",
+      "detail": "Manipulate life force and command undead.",
+      "features": [
+        {
+          "level": 2,
+          "name": "Necromancy Savant",
+          "text": "School of Necromancy · Level 2 · Necromancy Savant"
+        },
+        {
+          "level": 2,
+          "name": "Grim Harvest",
+          "text": "School of Necromancy · Level 2 · Grim Harvest"
+        },
+        {
+          "level": 6,
+          "name": "Undead Thralls",
+          "text": "School of Necromancy · Level 6 · Undead Thralls"
+        },
+        {
+          "level": 10,
+          "name": "Inured to Undeath",
+          "text": "School of Necromancy · Level 10 · Inured to Undeath"
+        },
+        {
+          "level": 14,
+          "name": "Command Undead",
+          "text": "School of Necromancy · Level 14 · Command Undead"
+        }
+      ],
+      "icon": 6,
+      "sheet": 3,
+      "portrait": 2,
+      "short": "Necromancy"
+    },
+    {
+      "kind": "subclass",
+      "id": "path.transmutation",
+      "name": "School of Transmutation",
+      "owner": "wizard",
+      "level": 2,
+      "source": "PHB 2014",
+      "detail": "Reshape matter and transform living forms.",
+      "features": [
+        {
+          "level": 2,
+          "name": "Transmutation Savant",
+          "text": "School of Transmutation · Level 2 · Transmutation Savant"
+        },
+        {
+          "level": 2,
+          "name": "Minor Alchemy",
+          "text": "School of Transmutation · Level 2 · Minor Alchemy"
+        },
+        {
+          "level": 6,
+          "name": "Transmuter’s Stone",
+          "text": "School of Transmutation · Level 6 · Transmuter’s Stone"
+        },
+        {
+          "level": 10,
+          "name": "Shapechanger",
+          "text": "School of Transmutation · Level 10 · Shapechanger"
+        },
+        {
+          "level": 14,
+          "name": "Master Transmuter",
+          "text": "School of Transmutation · Level 14 · Master Transmuter"
+        }
+      ],
+      "icon": 6,
+      "sheet": 3,
+      "portrait": 3,
+      "short": "Transmutation"
     }
   ],
   "engine": "five_2014",

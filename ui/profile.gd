@@ -191,7 +191,7 @@ func progression():
 		action(body,"Reset increases",spend.bind("")).disabled = points.is_empty()
 	var chosen = rules.path(c)
 	if chosen.size():
-		action(body,"%s   ·   %s" % [job.path_title,chosen.name if c.level>=chosen.level else "Level %d" % chosen.level],ui.go_features.bind("path"))
+		action(body,chosen.name if c.level>=chosen.level else "%s   ·   Level %d" % [job.path_title,chosen.level],ui.go_features.bind("path"))
 	var made := 0
 	var needed := 0
 	for group in rules.groups(c):

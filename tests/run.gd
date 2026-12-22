@@ -341,14 +341,18 @@ func check_library(main,store):
 	check(main.creator.rules.calculate(main.creator.c).issues.is_empty(),"Library generator")
 
 func check_paths(pack):
+	var slots = {}
+	var expected = {"barbarian":2,"bard":2,"cleric":7,"druid":2,"fighter":3,"monk":3,"paladin":3,"ranger":2,"rogue":3,"sorcerer":2,"warlock":3,"wizard":8}
 	var rules = Heroes.Rules.new(pack)
 	var c = rules.c
 	for job in rules.options("class",c):
 		c["class"] = job.id
 		var paths = rules.options("subclass",c)
-		check(paths.map(func(e):return int(e.sheet))==[0,1,2],"Art slots for "+job.name)
-		check(paths.size()==3 and paths[0].source=="SRD","Three paths for "+job.name)
+		check(paths.size()==expected[job.id] and paths[0].source=="SRD","Roster for "+job.name)
 		for entry in paths:
+			var slot = Vector2i(entry.sheet,entry.portrait)
+			check(not slots.has(slot) and slot.y>=0 and slot.y<(4 if slot.x==3 else 12) and ResourceLoader.exists("res://ui/paths_%d.png" % slot.x),"Art for "+entry.name)
+			slots[slot] = true
 			c.subclass = entry.id
 			for n in range(1,21):
 				c.level = n
@@ -360,6 +364,7 @@ func check_paths(pack):
 						for feature in other.features:
 							if not entry.features.any(func(f):return f.name==feature.name):
 								check(feature.name not in rules.tags(c,n),"No %s for %s" % [feature.name,entry.name])
+	check(slots.size()==40,"40 distinct PHB portraits")
 	# Class changes keep the stored path without applying it.
 	c["class"] = "fighter"
 	c.subclass = "path.stormhand"
@@ -545,7 +550,7 @@ func check_feature_pages(main,view,share):
 	await tap_card(p.controls[2])
 	check(p.count==3 and "Starts at level 3" in p.info.text,"Browse paths early")
 	await tap_card(p.tiles[1])
-	check(c.subclass=="path.ironwall","Choose path")
+	check(c.subclass=="path.battle_master","Choose path")
 	await tap_card(p.controls[4])
 	await tap_card(p.tiles[1])
 	check(c.feats.is_empty() and "level 4" in p.info.text,"No feat yet")
