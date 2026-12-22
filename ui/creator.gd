@@ -1,12 +1,15 @@
 extends RefCounted
 
+const Heroes = preload("res://core/heroes.gd")
 const Rules = preload("res://core/five.gd")
 var host
 var rules
 var c: Dictionary
 var stage := "race"
 var banner
-var draft_id := "hero_" + Crypto.new().generate_random_bytes(10).hex_encode()
+var draft_id = Heroes.new_id()
+var last_saved := {}
+var saved_status := "draft"
 var expanded := false
 var notice := ""
 const CARD_STAGES = ["race","background","class"]
@@ -20,6 +23,7 @@ func _init(view, pack):
 	host = view
 	rules = Rules.new(pack)
 	c = rules.c
+	last_saved = c.duplicate(true)
 	banner = preload("res://ui/frame.gd").new(self)
 	host.add_child(banner)
 
@@ -188,6 +192,7 @@ func select_option(id):
 func field(key,title):
 	note(title)
 	var edit = LineEdit.new()
+	edit.max_length = 12000
 	edit.placeholder_text = title
 	edit.text = c.get(key,"")
 	edit.custom_minimum_size.y = 52
@@ -195,13 +200,14 @@ func field(key,title):
 	edit.text_changed.connect(func(value): c[key] = value)
 	host.box.add_child(edit)
 
-func save():
-	var data = {"schema":1,"id":draft_id,"ruleset":rules.pack.id,"version":rules.pack.version,
-		"name":c.name if c.name.strip_edges() else "Unnamed draft","choices":c,"status":"draft"}
-	if host.storage.save_record(data) == OK:
-		if stage not in CARD_STAGES:
-			go("sheet")
-		notice = "Draft saved to this device."
+func save(finish := false):
+	var ready = rules.calculate(c).issues.is_empty()
+	var complete = ready and (finish or saved_status == "complete")
+	var record = Heroes.make(rules,draft_id,"complete" if complete else "draft")
+	if host.storage.save_record(record) == OK:
+		saved_status = record.status
+		last_saved = c.duplicate(true)
+		notice = "Character saved." if complete else "Draft saved to this device."
 	else:
 		notice = "Save failed."
 	refresh()
@@ -213,7 +219,6 @@ func draw_page():
 	if index < 0:
 		go("features")
 		return
-	var job = rules.items[c["class"]]
 	banner.update_view(result,stages,index)
 	host.layout()
 	if expanded:
@@ -233,20 +238,8 @@ func draw_page():
 			note("Cosmetic notes have no effect on your statistics.")
 			field("appearance","Build, hair and distinguishing marks")
 			return
-		"identity":
-			for key in ["name","alignment","personality","ideals","bonds","flaws","story"]:
-				field(key,key.capitalize())
-		"sheet":
-			heading(c.name if c.name else "Unnamed hero")
-			note("Level %d · %s · %s" % [c.level,rules.items[c.race].name,job.name])
-			if not result.issues:
-				heading("Starter selections complete")
-			details(result)
-			for key in ["appearance","alignment","personality","ideals","bonds","flaws","story"]:
-				if c.get(key,""):
-					note(key.capitalize() + " · " + c[key])
-	for issue in result.issues:
-		host.label(issue,16,host.GOLD)
+		"identity","sheet":
+			host.box.add_child(preload("res://ui/profile.gd").new(self))
 
 func details(result):
 	var s = result.stats

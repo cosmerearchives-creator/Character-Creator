@@ -45,7 +45,7 @@ func layout():
 	queue_redraw()
 
 func _draw():
-	if page == "Create Character":
+	if page in ["Create Character","Character Library"]:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("090a10"))
 		return
 	var middle := size * 0.5
@@ -118,6 +118,10 @@ func show_page(destination: String):
 	mark.draw.connect(emblem.bind(mark))
 	box.add_child(mark)
 	label("Character Creator" if page == "Home" else page, 31, INK)
+	if page == "Character Library":
+		mark.custom_minimum_size.y = 0
+		mark.hide()
+		box.get_child(-1).add_theme_color_override("font_color",GOLD)
 	if not writable:
 		label("Local storage is unavailable.", 16, GOLD)
 	match page:
@@ -135,19 +139,8 @@ func show_page(destination: String):
 			if catalog.packs.is_empty():
 				label("No rulesets available. Check the Content Editor.")
 		"Character Library":
-			var records = storage.records() if writable else []
-			if records.is_empty():
-				label("No saved characters yet.")
-			for record in records:
-				label(str(record.get("name", "Unnamed")))
-				if not catalog.packs.has(record.get("ruleset")):
-					label("Ruleset unavailable", 15, GOLD)
-				elif record.get("ruleset") == "srd.2014" and preload("res://core/five.gd").new(catalog.packs["srd.2014"]).compatible(record):
-					action("Open draft", open_draft.bind(record))
-				else:
-					label("Unsupported draft version or choices",15,GOLD)
-			action("Start fresh", open_draft.bind({}))
-			label("Opening a draft or starting fresh replaces unsaved changes.",15)
+			if writable:
+				box.add_child(preload("res://ui/library.gd").new(self))
 		"Content Editor":
 			label("LOADED PACKS", 15, GOLD)
 			for pack in catalog.packs.values():
@@ -186,4 +179,6 @@ func open_draft(record):
 		creator.c.level = int(creator.c.level)
 		creator.c.scores = creator.c.scores.map(func(n): return int(n))
 		creator.rules.c = creator.c
+		creator.saved_status = record.get("status","draft")
+		creator.last_saved = creator.c.duplicate(true) if FileAccess.file_exists(storage.root.path_join("characters").path_join(record.id+".json")) else {}
 		creator.go("sheet")

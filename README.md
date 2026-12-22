@@ -2,6 +2,14 @@
 
 An offline fantasy character creator for portrait Android phones. No combat or world simulation.
 
+## Android alpha 7
+
+Use Story for a name, alignment, optional motives and multiline backstory. Review offers Hero, Skills, Details and Story tabs. Edit any category or randomize one category. Finish & save is available once all required choices validate. Save still accepts incomplete drafts. Appearance remains a text placeholder.
+
+The library supports search, draft and complete filters, editing, duplication, deletion with confirmation and randomized starter builds. Manage exports JSON or an offline HTML print sheet. Open HTML in a browser to print. Clipboard copy and paste are alternatives when the Android file picker cannot access a directory. Test these paths and keyboard behavior on physical devices.
+
+core/heroes.gd creates, validates and restores schema 1 records with ruleset, version, id, status, modified timestamp and choices. Imports use new IDs. ui/profile.gd and ui/library.gd share the same sheet and printable data. Unsupported revisions remain on disk. Offline generation uses curated text and rules, without a network service.
+
 ## Android alpha 6
 
 Scores, Skills, Traits, Spells and Gear share ui/choices.gd. Select an attribute and use minus or plus to swap with the next lower or higher standard array value. Randomize shuffles only ability scores. Reset restores the original array. Cards show base scores and the sidebar shows totals.
@@ -40,7 +48,7 @@ The tests use temporary user data and exercise file replacement, path validation
 
 - core/catalog.gd loads bundled content/*.json first, then user://profiles/packs/*.json. Built-ins win collisions. Pack IDs use dot-separated alphanumeric or underscore segments. Dependencies must load first. Cycles and missing dependencies appear in Content Editor.
 - See content/srd.json for the version 1 manifest. Each pack has a positive integer version, name, id, requires (pack IDs), stages and entries. Stages have id and name. Entries also require kind. IDs must be unique across both lists in a pack. Empty stages allow add-on packs. The 2014 pack declares attributes, skill mappings and typed entries. core/five.gd calculates the derived statistics and validates draft compatibility. ui/creator.gd manages the active session. Spellbook order determines unlocks.
-- core/storage.gd writes one JSON file per character under user://profiles/characters using a checked temporary file before replacement. Example draft follows. Keep IDs stable across edits. Missing rulesets do not delete drafts. App updates must preserve the application ID and signing key. Uninstalling can remove local data.
+- core/storage.gd writes one JSON file per character under user://profiles/characters using a checked temporary file before replacement. Abbreviated example follows. For import use a full exported record. Keep IDs stable across edits. Missing rulesets do not delete drafts. App updates must preserve the application ID and signing key. Uninstalling can remove local data.
 
 ```json
 {"schema":1,"id":"hero_1","name":"Aster","ruleset":"srd.2014","choices":{"level":1}}
@@ -49,7 +57,7 @@ The tests use temporary user data and exercise file replacement, path validation
 ## Remaining work
 
 2. Expand classes, levels, spell descriptions, choices, previews and content validation.
-3. Add the character sheet, library editing, import, export and printing.
+3. Verify native Android storage, IME and print workflows on hardware.
 4. Build the pack editor, reference validation and migrations.
 5. Add modular 3D preview and appearance options.
 6. Test on Android hardware, automate signed APK builds and implement optional GitHub release checks.

@@ -81,7 +81,7 @@ func move(direction):
 	if index < 0:
 		ui.host.show_page("Home")
 	elif index >= stages.size():
-		ui.save()
+		ui.save(true)
 	else:
 		ui.go(stages[index].id)
 
@@ -167,7 +167,7 @@ func update_view(result, stages, index):
 			selected = b
 	section.text = "Character Stats" if ui.expanded else TITLES.get(ui.stage,stages[index].name)
 	back.text = "‹  Back" if index or ui.expanded else "‹  Menu"
-	forward.text = "Close stats" if ui.expanded else ("Next   ·   " + SHORT[stages[index+1].id] + "   ›" if index+1 < stages.size() else "Save draft")
+	forward.text = "Close stats" if ui.expanded else ("Next   ·   " + SHORT[stages[index+1].id] + "   ›" if index+1 < stages.size() else ("Finish & save" if result.issues.is_empty() else "Save draft"))
 	populate_stats(result)
 	visible = true
 

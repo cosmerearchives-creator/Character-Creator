@@ -114,6 +114,85 @@ func check_choices(main):
 	c.clear()
 	c.merge(before)
 
+const Heroes = preload("res://core/heroes.gd")
+
+func check_library(main,store):
+	var ui = main.creator
+	var pack = ui.rules.pack
+	for i in 40:
+		var roll = Heroes.Rules.new(pack)
+		roll.c.level = 1 + i%3
+		Heroes.roll(roll,"all")
+		check(roll.calculate(roll.c).issues.is_empty(),"Random build is legal")
+		var sample = Heroes.make(roll,Heroes.new_id(),"complete")
+		var imported = Heroes.decode(JSON.stringify(sample),pack)
+		check(imported.id != sample.id and imported.status == "complete","Import fresh id")
+		check(Heroes.restore(imported,pack).calculate(imported.choices).issues.is_empty(),"Restore generated build")
+	var old = Heroes.make(ui.rules,ui.draft_id,"draft")
+	old.erase("modified")
+	check(Heroes.restore(old,pack) != null,"Alpha 6 save")
+	old.version = 999
+	check(Heroes.decode(JSON.stringify(old),pack).is_empty(),"Reject unknown content revision")
+	check(Heroes.decode("{",pack).is_empty(),"Reject broken JSON")
+	check(store.remove_record("../unsafe") == ERR_INVALID_PARAMETER,"No path escapes")
+	ui.go("identity")
+	var profile = main.box.get_child(0)
+	profile.choose(1)
+	profile.body.get_child(2).pressed.emit()
+	check(not ui.c.personality.is_empty(),"Add motive")
+	profile.choose(2)
+	profile.body.get_child(1).pressed.emit()
+	check(not ui.c.story.is_empty(),"Add story")
+	ui.c.name = "Alara"
+	ui.c.story = "<script>alert(1)</script>\nOne & two"
+	ui.c["class"] = "fighter"
+	ui.c.background = "acolyte"
+	ui.c.gear = "blade"
+	ui.c.skills = ["Perception","Athletics"]
+	ui.go("sheet")
+	profile = main.box.get_child(0)
+	for i in 4:
+		profile.choose(i)
+		check(profile.body.get_child_count() > 3,"Review tab " + str(i))
+	var html = Heroes.printable(ui.rules,true)
+	check("&lt;script&gt;" in html and "One &amp; two" in html and "<script>alert" not in html,"Escape print data")
+	ui.banner.forward.pressed.emit()
+	check(store.records().size() == 1 and store.records()[0].status == "complete","Finish replaces draft")
+	main.show_page("Character Library")
+	var library = main.box.get_child(2)
+	await process_frame
+	await process_frame
+	check(library.cards[0].panel.visible,"First record visible")
+	var finished = store.records()[0]
+	main.open_draft(finished)
+	check(main.creator.c.story == ui.c.story and main.creator.saved_status == "complete","Reopen completed story")
+	main.creator.c.name = "Alara Vale"
+	main.creator.save()
+	check(store.records().size() == 1 and store.records()[0].name == "Alara Vale" and store.records()[0].status == "complete","Edit completed record in place")
+	main.show_page("Character Library")
+	library = main.box.get_child(2)
+	await process_frame
+	await process_frame
+	check(main.box.size.x <= main.scroll.size.x,"Library fits")
+	library.duplicate_record(store.records()[0])
+	check(store.records().size() == 2,"Duplicate")
+	library.search.text = "copy"
+	library.apply_filter()
+	check(library.cards.filter(func(row):return row.panel.visible).size() == 1,"Search by name")
+	library.filter.select(1)
+	library.apply_filter()
+	check(library.cards.all(func(row):return not row.panel.visible),"Draft filter")
+	var record = store.records()[0]
+	library.export(record,true)
+	library.export(record,false)
+	library.paste()
+	library.import_text(JSON.stringify(record))
+	check(store.records().size() == 3,"Import without overwrite")
+	library.remove_record(record)
+	check(store.records().size() == 2,"Delete only selected record")
+	library.generate()
+	check(main.creator.rules.calculate(main.creator.c).issues.is_empty(),"Library generator")
+
 func run():
 	var store = Storage.new("user://test_" + str(Time.get_ticks_usec()))
 	check(store.prepare() == OK, "Create folders")
@@ -308,11 +387,12 @@ func run():
 	main.creator.c.name = "Test hero"
 	main.creator.save()
 	main.show_page("Character Library")
-	var open = main.box.get_children().filter(func(n): return n is Button and n.text == "Open draft")
+	var open = main.box.find_children("*","Button",true,false).filter(func(n):return n.text=="Open draft")
 	check(open.size() == 1, "Draft accepted")
 	if open.size():
 		open[0].pressed.emit()
 		check(main.creator.stage == "sheet" and main.creator.c.name == "Test hero","Reopen saved choices")
+	await check_library(main,store)
 	for filename in DirAccess.get_files_at(store.root + "/characters"):
 		DirAccess.remove_absolute(store.root + "/characters/" + filename)
 	for suffix in ["/characters","/packs",""]:

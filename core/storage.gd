@@ -41,8 +41,16 @@ func records() -> Array:
 	for filename in DirAccess.get_files_at(root.path_join("characters")):
 		if filename.ends_with(".json"):
 			var data := read(root.path_join("characters").path_join(filename))
-			if data.get("schema") != 1 or not data.get("choices") is Dictionary:
+			if data.get("schema") != 1 or not data.get("choices") is Dictionary or data.get("id") != filename.get_basename():
 				result.append({"name":"Unreadable or unsupported file · " + filename})
 			else:
 				result.append(data)
 	return result
+
+func remove_record(id: String) -> Error:
+	if not id.is_valid_identifier():
+		return ERR_INVALID_PARAMETER
+	var path = root.path_join("characters").path_join(id + ".json")
+	if read(path).get("id") != id:
+		return ERR_INVALID_DATA
+	return DirAccess.remove_absolute(path)
