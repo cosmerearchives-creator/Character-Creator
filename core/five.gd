@@ -5,10 +5,15 @@ var items := {}
 var c := {"level":1,"race":"human","class":"fighter","background":"acolyte","gear":"blade","style":"defense",
 	"scores":[15,14,13,12,10,8],"skills":[],"cantrips":[],"prepared":[],"name":"","appearance":"","story":"","alignment":"","picks":{},"feats":{}}
 
-func _init(data: Dictionary):
+var unit = null
+
+func _init(data: Dictionary, is_unit := false):
 	pack = data
 	for entry in pack.entries:
 		items[entry.id] = entry
+	if is_unit:
+		unit = preload("res://core/unit_plan.gd").new(pack,items)
+		c.attacks = {}
 
 func casting(state):
 	var job = items[state["class"]]
@@ -28,7 +33,12 @@ func options(kind: String, state: Dictionary) -> Array:
 	return pack.entries.filter(func(e): return e.kind == kind and not e.get("legacy",false) and e.get("owner",job) == job and job in e.get("classes",[job]))
 
 func stages() -> Array:
-	return pack.stages.filter(func(s): return s.id != "spells" or casting(c))
+	var result = pack.stages.filter(func(s): return s.id != "spells" or casting(c))
+	if unit:
+		for i in result.size():
+			if result[i].id=="spells":
+				result[i] = {"id":"attacks","name":"Primary Attack"}
+	return result
 
 func languages(state):
 	var result = items[state.race].languages.duplicate()
@@ -365,20 +375,23 @@ func calculate(state: Dictionary) -> Dictionary:
 		stats["Save DC"] = 8 + stats["Spell attack"]
 		var progress = floori(level/2.0) if job.id == "paladin" else level
 		stats.Prepared = int(job.known[level-1]) if job.has("known") else maxi(1,progress + mods[job.casting])
-		var valid = options("spell",state).filter(func(e):return e.tier == 0).map(func(e):return e.id)
-		for id in state.cantrips:
-			if id not in valid:
-				issues.append("Replace " + items[id].name + ".")
-		var available = book(level,state).map(func(s): return s.id)
-		if state.cantrips.size() != cantrip_count(state):
-			issues.append("Select %d cantrips." % cantrip_count(state))
-		if state.prepared.size() != stats.Prepared:
-			issues.append("Choose %d spells." % stats.Prepared)
-		for spell in state.prepared:
-			if spell not in available:
-				issues.append("Replace " + items[spell].name + ".")
+		if not unit:
+			var valid = options("spell",state).filter(func(e):return e.tier == 0).map(func(e):return e.id)
+			for id in state.cantrips:
+				if id not in valid:
+					issues.append("Replace " + items[id].name + ".")
+			var available = book(level,state).map(func(s): return s.id)
+			if state.cantrips.size() != cantrip_count(state):
+				issues.append("Select %d cantrips." % cantrip_count(state))
+			if state.prepared.size() != stats.Prepared:
+				issues.append("Choose %d spells." % stats.Prepared)
+			for spell in state.prepared:
+				if spell not in available:
+					issues.append("Replace " + items[spell].name + ".")
 	elif job.id == "fighter":
 		features.append(items[state.style].name + " · " + items[state.style].detail)
+	if unit:
+		issues.append_array(unit.issues(state))
 	if state.name.strip_edges().is_empty():
 		issues.append("Enter a name under Identity.")
 	return {"stats":stats,"mods":mods,"issues":issues,"sources":sources,"features":features,"damage":damage}
@@ -449,4 +462,4 @@ func compatible(record: Dictionary) -> bool:
 	for score in scores:
 		if typeof(score) not in [TYPE_FLOAT, TYPE_INT] or score != int(score) or int(score) not in [8,10,12,13,14,15]:
 			return false
-	return scores.size() == 6
+	return scores.size() == 6 and (unit.valid(state) if unit else not state.has("attacks"))

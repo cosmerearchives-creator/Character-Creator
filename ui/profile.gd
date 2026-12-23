@@ -76,7 +76,7 @@ func header():
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
 	lines.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(lines)
-	text_line(lines,c.name if c.name else "Unnamed hero",23,true)
+	text_line(lines,c.name if c.name else ("Unnamed unit" if ui.rules.unit else "Unnamed hero"),23,true)
 	summary = text_line(lines,groups.Profile[0],15)
 	text_line(lines,c.alignment if c.alignment else "Alignment unspecified",14,true)
 
@@ -87,7 +87,7 @@ func identity(index):
 			body.add_child(row)
 			var name_field = LineEdit.new()
 			name_field.max_length = 120
-			name_field.placeholder_text = "Character name"
+			name_field.placeholder_text = "Unit name" if ui.rules.unit else "Character name"
 			name_field.size_flags_horizontal = SIZE_EXPAND_FILL
 			name_field.text = c.name
 			name_field.text_changed.connect(func(value): c.name = value)
@@ -202,7 +202,9 @@ func progression():
 	var feat_slots = rules.improvement_slots(c).size()
 	if feat_slots:
 		action(body,"Feats   ·   %d / %d improvements" % [rules.feats(c).size(),feat_slots],ui.go_features.bind("feats"))
-	if rules.casting(c):
+	if rules.unit and rules.casting(c):
+		action(body,"Edit primary attacks",ui.go.bind("attacks"))
+	elif rules.casting(c):
 		text_line(body,"Slots by tier   ·   "+str(job.slots[c.level-1]),15)
 		action(body,"Edit spells   ·   %d / %d" % [c.prepared.size(),r.stats.Prepared],ui.go.bind("spells"))
 	for n in range(c.level,0,-1):
@@ -222,7 +224,7 @@ func review(index):
 	if index==4:
 		progression()
 		return
-	var items = [["Profile"],["Skills"],["Tags","Path & feats","Traits","Training","Equipment","Spells"],["Story"]][index]
+	var items = [["Profile"],["Skills"],["Tags","Path & feats","Traits","Training","Equipment","Spells","Attacks"],["Story"]][index]
 	var r = ui.rules.calculate(c)
 	if index == 0:
 		if r.issues.size():
@@ -273,12 +275,12 @@ func review(index):
 	var actions = HBoxContainer.new()
 	body.add_child(actions)
 	action(actions,"Randomize…",roll_menu)
-	action(actions,"Library",ui.host.show_page.bind("Character Library"))
+	action(actions,"Library",ui.host.show_page.bind(ui.host.library()))
 
 func roll_menu():
 	var keys = ["race","background","class","subclass","choices","scores","skills","gear","identity"]
 	if ui.rules.casting(c):
-		keys.append("spells")
+		keys.append("attacks" if ui.rules.unit else "spells")
 	elif c["class"]=="fighter":
 		keys.append("style")
 	choose(0)

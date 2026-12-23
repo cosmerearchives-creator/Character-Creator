@@ -22,7 +22,7 @@ var description_label: Label
 
 func _init(view, pack):
 	host = view
-	rules = Rules.new(pack)
+	rules = Rules.new(pack,host.unit_mode)
 	c = rules.c
 	last_saved = c.duplicate(true)
 	banner = preload("res://ui/frame.gd").new(self)
@@ -34,7 +34,7 @@ func toggle():
 
 func refresh(keep := false):
 	var y = host.scroll.scroll_vertical if keep else 0
-	host.show_page("Create Character")
+	host.show_page(host.builder())
 	host.scroll.set_deferred("scroll_vertical", y)
 
 func go(id):
@@ -196,7 +196,7 @@ func save(finish := false):
 	if host.storage.save_record(record) == OK:
 		saved_status = record.status
 		last_saved = c.duplicate(true)
-		notice = "Character saved." if complete else "Draft saved to this device."
+		notice = ("Unit saved." if rules.unit else "Character saved.") if complete else "Draft saved to this device."
 	else:
 		notice = "Save failed."
 	refresh()
@@ -220,6 +220,8 @@ func draw_page():
 		"race","background","class":
 			option_cards()
 			return
+		"attacks":
+			host.box.add_child(preload("res://ui/attacks.gd").new(self))
 		"scores","skills","features","spells","gear":
 			host.box.add_child(preload("res://ui/choices.gd").new(self))
 			return
@@ -242,7 +244,11 @@ func details(result):
 		note(rules.items[c.gear].detail)
 	else:
 		note("Select compatible equipment.")
-	if rules.casting(c):
+	if rules.unit and rules.casting(c):
+		heading("Primary attack progression")
+		for line in rules.unit.lines(c):
+			note(line)
+	elif rules.casting(c):
 		heading("Spellcasting")
 		note(job.casting + " + proficiency · Attack %+d · DC %d\nSlots by tier · %s" % [s["Spell attack"],s["Save DC"],str(job.slots[c.level-1])])
 		for key in ["cantrips","prepared"]:

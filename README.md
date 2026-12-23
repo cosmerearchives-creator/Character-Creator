@@ -119,3 +119,13 @@ Records keep schema 1 and pack revision 2. Optional fields are choices.subclass,
 Extra cantrips, Magical Secrets, Mystic Arcanum, Spell Mastery and Pact of the Tome spells are tags without a picker.
 
 Tests run in full by default. Pass part names after -- to run independent parts in separate processes, for example `--script tests/run.gd -- core builds`. PARTS in tests/run.gd lists them.
+
+## RTS Unit Builder
+
+Choose RTS Unit Builder or Unit Library on Home. The first six steps use the character rules. Attack replaces Spells when the class has spell slots. Use the arrows to edit earlier tiers. The level buttons preview the last selected attack at or below that level. Finish & save requires level 20, all unlocked attack tiers and the existing character checks. Noncasters skip Attack and can finish with an empty progression until martial design is decided.
+
+Unit Library uses user://profiles/units/characters, separate from user://profiles/characters. Unit exports carry mode "rts". The editable choices.attacks map uses class IDs, then string unlock levels, then attack IDs. Inactive class plans and later tiers survive edits. Import validates the choices and regenerates the derived fields.
+
+For RTS integration, read progression in ascending level order. Each row has level, tier and attack. Replace the single active attack at each milestone. primary_attack is the current ID or an empty string. The first level of each spell tier comes from class slot tables. This includes level 2 starts for Paladin and Ranger. Subclass-only spell tags do not create new slot tables. The unit_attacks catalog in content/srd.json lists allowed spell IDs and additional unit_only tags marked * in the picker. No combat effects are simulated.
+
+Run the Godot test script with -- units for attack progression, save isolation, level gates and JSON checks.

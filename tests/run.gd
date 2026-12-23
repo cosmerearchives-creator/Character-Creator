@@ -626,7 +626,7 @@ func check_pick_limits(main):
 	buttons[0].pressed.emit()
 	check(ui.stage=="features" and main.box.get_child(0).tab=="picks","Open choices from Level")
 
-const PARTS = ["core","view0","view1","view2","panels","builds","library","features","limits",
+const PARTS = ["units","core","view0","view1","view2","panels","builds","library","features","limits",
 	"pages00","pages01","pages02","pages03","pages10","pages11","pages12","pages13","pages20","pages21","pages22","pages23"]
 
 # Run everything, or pass part names after -- to run a selection in its own process.
@@ -657,6 +657,9 @@ func open_creator():
 func run_part(part):
 	var main
 	match part:
+		"units":
+			main = await open_creator()
+			await check_units(main)
 		"core":
 			check_core()
 		"view0","view1","view2":
@@ -755,12 +758,17 @@ func check_view(main,viewport):
 	await process_frame
 	await process_frame
 	check(main.size == viewport and main.box.size.x <= main.scroll.size.x, "Fit " + str(viewport))
-	for index in range(4,9):
+	for index in range(4,11):
 		var button = main.box.get_child(index)
 		check(button.size.y >= 48, "Tap target")
 		var title = button.text
 		button.pressed.emit()
 		check(main.page == title, "Navigate " + title)
+		if title=="RTS Unit Builder":
+			check(main.creator.rules.unit!=null and main.creator.stage=="race","Open RTS builder")
+			main.creator.banner.menu.pressed.emit()
+			check(main.page=="Home","Return from unit builder")
+			continue
 		if index == 4:
 			var creator = main.creator
 			check(creator.stage == "race" and creator.c.level == 1, "Race first")
@@ -906,3 +914,80 @@ func check_storage(main):
 		DirAccess.remove_absolute(store.root + "/characters/" + filename)
 	for suffix in ["/characters","/packs",""]:
 		DirAccess.remove_absolute(store.root + suffix)
+
+func check_units(main):
+	var store = new_store()
+	main.storage = store
+	store.prepare()
+	main.creator.c.name = "Hero"
+	main.creator.save()
+	var hero = main.creator
+	main.show_page("RTS Unit Builder")
+	var ui = main.creator
+	var rules = ui.rules
+	var plan = rules.unit
+	var c = rules.c
+	c.name = "Storm Guard"
+	for job in rules.options("class",c):
+		c["class"] = job.id
+		c.level = 20
+		for step in plan.unlocked(c):
+			check(step.pool.size()>=2,"Choices for "+job.id)
+			plan.assign(c,step,step.pool[0].id)
+		for n in range(1,21):
+			c.level = n
+			var steps = plan.unlocked(c)
+			check(steps.size()==job.get("slots",[])[n-1].size() if job.has("slots") else steps.is_empty(),"Unlocks "+job.id)
+			check(plan.current(c)==(steps.back().pool[0].id if steps.size() else ""),"Primary "+job.id)
+			check(plan.issues(c).is_empty()==(n==20),"Level gate")
+	c["class"] = "wizard"
+	c.attacks = {}
+	c.level = 1
+	ui.go("attacks")
+	var panel = main.box.get_child(0)
+	panel.grid.get_child(0).pressed.emit()
+	var first = plan.current(c)
+	ui.banner.level_bar.get_child(2).pressed.emit()
+	ui.banner.level_bar.get_child(2).pressed.emit()
+	check(plan.current(c)==first and plan.issues(c).size()==2,"Previous attack until replacement")
+	panel = main.box.get_child(0)
+	panel.grid.get_child(1).pressed.emit()
+	var second = plan.current(c)
+	check(first!=second and plan.schedule(c).size()==2,"Replace primary")
+	ui.save(true)
+	var units = main.storage
+	var record = units.records()[0]
+	check(record.status=="draft" and record.primary_attack==second,"Unit draft")
+	main.show_page("Character Library")
+	check(main.creator==hero and main.storage.records().size()==1,"Independent hero")
+	main.box.get_child(-2).import_text(JSON.stringify(record))
+	check(store.records().size()==1,"Reject unit in hero library")
+	main.show_page("Unit Library")
+	var library = main.box.get_child(-2)
+	check(library.cards.size()==1,"Dedicated library")
+	library.import_text(JSON.stringify(store.records()[0]))
+	check(units.records().size()==1,"Reject hero in unit library")
+	library.request_open(record)
+	await process_frame
+	ui = main.creator
+	c = ui.c
+	rules = ui.rules
+	check(ui.stage=="sheet" and rules.unit.current(c)==second,"Restored unit")
+	c.level = 2
+	check(rules.unit.current(c)==first,"Earlier attack restored")
+	c.level = 20
+	for key in ["gear","skills","attacks","choices"]:
+		Heroes.roll(rules,key)
+	c.increases = ["STR","STR","STR","STR","DEX","DEX","DEX","DEX","CON","CON"]
+	ui.save(true)
+	record = units.records()[0]
+	check(record.status=="complete" and record.progression.size()==9,"Finish wizard "+str(rules.calculate(c).issues))
+	var copy = Heroes.decode(JSON.stringify(record),rules.pack)
+	check(copy.primary_attack==record.primary_attack and copy.status=="complete","Unit JSON round trip")
+	record.choices.attacks.wizard["1"] = "unknown"
+	check(Heroes.decode(JSON.stringify(record),rules.pack).is_empty(),"Invalid primary rejected")
+	for db in [units,store]:
+		for saved in db.records():
+			db.remove_record(saved.id)
+		for suffix in ["/characters","/packs",""]:
+			DirAccess.remove_absolute(db.root + suffix)

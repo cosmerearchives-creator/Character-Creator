@@ -1,5 +1,235 @@
 {
   "schema": 1,
+  "unit_attacks": {
+    "spells": [
+      "spell_magic_missile",
+      "spell_sleep",
+      "spell_burning_hands",
+      "spell_thunderwave",
+      "spell_command",
+      "spell_guiding_bolt",
+      "spell_inflict_wounds",
+      "spell_entangle",
+      "spell_hunters_mark",
+      "spell_hellish_rebuke",
+      "spell_hold_person",
+      "spell_bane",
+      "spell_acid_arrow",
+      "spell_branding_smite",
+      "spell_flame_blade",
+      "spell_flaming_sphere",
+      "spell_heat_metal",
+      "spell_moonbeam",
+      "spell_ray_of_enfeeblement",
+      "spell_scorching_ray",
+      "spell_shatter",
+      "spell_spike_growth",
+      "spell_spiritual_weapon",
+      "spell_web",
+      "spell_bestow_curse",
+      "spell_call_lightning",
+      "spell_conjure_animals",
+      "spell_fear",
+      "spell_fireball",
+      "spell_lightning_bolt",
+      "spell_spirit_guardians",
+      "spell_vampiric_touch",
+      "spell_wind_wall",
+      "spell_banishment",
+      "spell_black_tentacles",
+      "spell_blight",
+      "spell_confusion",
+      "spell_conjure_woodland_beings",
+      "spell_guardian_of_faith",
+      "spell_ice_storm",
+      "spell_phantasmal_killer",
+      "spell_wall_of_fire",
+      "spell_animate_objects",
+      "spell_arcane_hand",
+      "spell_cloudkill",
+      "spell_cone_of_cold",
+      "spell_contagion",
+      "spell_dominate_person",
+      "spell_flame_strike",
+      "spell_geas",
+      "spell_hold_monster",
+      "spell_insect_plague",
+      "spell_blade_barrier",
+      "spell_chain_lightning",
+      "spell_circle_of_death",
+      "spell_disintegrate",
+      "spell_eyebite",
+      "spell_harm",
+      "spell_irresistible_dance",
+      "spell_sunbeam",
+      "spell_wall_of_thorns",
+      "spell_arcane_sword",
+      "spell_delayed_blast_fireball",
+      "spell_divine_word",
+      "spell_finger_of_death",
+      "spell_fire_storm",
+      "spell_forcecage",
+      "spell_prismatic_spray",
+      "spell_dominate_monster",
+      "spell_earthquake",
+      "spell_feeblemind",
+      "spell_incendiary_cloud",
+      "spell_power_word_stun",
+      "spell_sunburst",
+      "spell_meteor_swarm",
+      "spell_power_word_kill",
+      "spell_prismatic_wall",
+      "spell_storm_of_vengeance",
+      "spell_true_polymorph",
+      "spell_weird"
+    ],
+    "unit_only": [
+      {
+        "id": "rts_discordant_chorus",
+        "name": "Discordant Chorus",
+        "classes": [
+          "bard"
+        ],
+        "tier": 4
+      },
+      {
+        "id": "rts_sunlit_verdict",
+        "name": "Sunlit Verdict",
+        "classes": [
+          "cleric"
+        ],
+        "tier": 8
+      },
+      {
+        "id": "rts_heavenfall",
+        "name": "Heavenfall",
+        "classes": [
+          "cleric"
+        ],
+        "tier": 9
+      },
+      {
+        "id": "rts_radiant_tempest",
+        "name": "Radiant Tempest",
+        "classes": [
+          "cleric"
+        ],
+        "tier": 9
+      },
+      {
+        "id": "rts_thorn_cyclone",
+        "name": "Thorn Cyclone",
+        "classes": [
+          "druid"
+        ],
+        "tier": 7
+      },
+      {
+        "id": "rts_wrath_of_the_grove",
+        "name": "Wrath of the Grove",
+        "classes": [
+          "druid"
+        ],
+        "tier": 9
+      },
+      {
+        "id": "rts_sunlit_strike",
+        "name": "Sunlit Strike",
+        "classes": [
+          "paladin"
+        ],
+        "tier": 1
+      },
+      {
+        "id": "rts_oathbound_blow",
+        "name": "Oathbound Blow",
+        "classes": [
+          "paladin"
+        ],
+        "tier": 2
+      },
+      {
+        "id": "rts_judgment_strike",
+        "name": "Judgment Strike",
+        "classes": [
+          "paladin"
+        ],
+        "tier": 3
+      },
+      {
+        "id": "rts_blazing_lance",
+        "name": "Blazing Lance",
+        "classes": [
+          "paladin"
+        ],
+        "tier": 3
+      },
+      {
+        "id": "rts_beacon_strike",
+        "name": "Beacon Strike",
+        "classes": [
+          "paladin"
+        ],
+        "tier": 4
+      },
+      {
+        "id": "rts_dawn_hammer",
+        "name": "Dawn Hammer",
+        "classes": [
+          "paladin"
+        ],
+        "tier": 5
+      },
+      {
+        "id": "rts_briar_shot",
+        "name": "Briar Shot",
+        "classes": [
+          "ranger"
+        ],
+        "tier": 1
+      },
+      {
+        "id": "rts_piercing_volley",
+        "name": "Piercing Volley",
+        "classes": [
+          "ranger"
+        ],
+        "tier": 2
+      },
+      {
+        "id": "rts_storm_arrow",
+        "name": "Storm Arrow",
+        "classes": [
+          "ranger"
+        ],
+        "tier": 4
+      },
+      {
+        "id": "rts_skyfall_volley",
+        "name": "Skyfall Volley",
+        "classes": [
+          "ranger"
+        ],
+        "tier": 5
+      },
+      {
+        "id": "rts_thorn_barrage",
+        "name": "Thorn Barrage",
+        "classes": [
+          "ranger"
+        ],
+        "tier": 5
+      },
+      {
+        "id": "rts_void_lance",
+        "name": "Void Lance",
+        "classes": [
+          "warlock"
+        ],
+        "tier": 5
+      }
+    ]
+  },
   "id": "srd.2014",
   "name": "D&D 5e (2014)",
   "version": 2,

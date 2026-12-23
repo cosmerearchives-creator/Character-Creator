@@ -35,7 +35,10 @@ static func roll(rules,category):
 		var skills = rules.skills_for(c)
 		skills.shuffle()
 		c.skills = skills.slice(0,rules.skill_count(c))
-	if (all or category == "spells") and rules.casting(c):
+	if rules.unit and (all or category=="attacks"):
+		for step in rules.unit.unlocked(c):
+			rules.unit.assign(c,step,step.pool.pick_random().id)
+	elif not rules.unit and (all or category == "spells") and rules.casting(c):
 		var cantrips = rules.options("spell",c).filter(func(e):return e.tier == 0)
 		var book = rules.book(c.level)
 		cantrips.shuffle()
@@ -57,14 +60,24 @@ static func roll(rules,category):
 
 static func make(rules,id,status):
 	var c = rules.c
-	return {"schema":1,"ruleset":rules.pack.id,"version":rules.pack.version,"id":id,
+	var record = {"schema":1,"ruleset":rules.pack.id,"version":rules.pack.version,"id":id,
 		"choices":c.duplicate(true),"name":c.name.strip_edges() if c.name.strip_edges() else "Unnamed draft",
 		"tags":rules.tag_ids(c),"status":status,"modified":int(Time.get_unix_time_from_system())}
+
+	if rules.unit:
+		record.mode = "rts"
+		record.progression = rules.unit.schedule(c)
+		record.primary_attack = rules.unit.current(c)
+		if not rules.calculate(c).issues.is_empty():
+			record.status = "draft"
+	return record
 
 static func restore(record,pack):
 	if pack.is_empty() or record.get("schema") != 1 or record.get("ruleset") != pack.id:
 		return null
-	var rules = Rules.new(pack)
+	if record.get("mode","character") not in ["character","rts"]:
+		return null
+	var rules = Rules.new(pack,record.get("mode")=="rts")
 	if not rules.compatible(record):
 		return null
 	var c = record.choices
@@ -121,7 +134,14 @@ static func sections(rules):
 	if s.has("Attack"):
 		var gear = rules.items[c.gear]
 		groups.Equipment = [gear.name,"Attack %+d   ·   %s" % [s.Attack,r.damage],gear.detail]
-	if rules.casting(c):
+	if rules.unit:
+		var id = rules.unit.current(c)
+		if id:
+			groups.Profile.append("Primary attack · " + rules.unit.attacks[id].name)
+		groups.Attacks = rules.unit.lines(c)
+		if groups.Attacks.is_empty():
+			groups.erase("Attacks")
+	elif rules.casting(c):
 		groups.Spells = ["Attack %+d   ·   Save DC %d" % [s["Spell attack"],s["Save DC"]],"Slots by tier · " + str(job.slots[c.level-1])]
 		for key in ["cantrips","prepared"]:
 			if key == "cantrips" and not rules.cantrip_count(c):

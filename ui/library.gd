@@ -75,7 +75,7 @@ func reload():
 	records.sort_custom(func(a,b): return int(a.get("modified",0)) > int(b.get("modified",0)))
 	for record in records:
 		var rules = Heroes.restore(record,pack) if not pack.is_empty() else null
-		var valid = rules != null
+		var valid = rules != null and (record.get("mode")=="rts")==host.unit_mode
 		var panel = PanelContainer.new()
 		var style = StyleBoxFlat.new()
 		style.set_corner_radius_all(9)
@@ -113,6 +113,10 @@ func reload():
 			caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			caption.add_theme_color_override("font_color",host.GOLD)
 			caption.text = "%s  ·  Level %d\n%s  ·  %s" % [status.capitalize(),c.level,rules.items[c.race].name,rules.items[c["class"]].name]
+			if rules.unit:
+				var attack = rules.unit.current(c)
+				if attack:
+					caption.text += "\nAttack · " + rules.unit.attacks[attack].name
 			terms += " " + caption.text + " " + rules.items[c.background].name
 			text.add_child(caption)
 			var actions = HBoxContainer.new()
@@ -134,7 +138,8 @@ func apply_filter():
 		card.panel.visible = (filter.selected==0 or card.status == ["","draft","complete"][filter.selected]) and (query.is_empty() or card.terms.contains(query))
 		if card.panel.visible:
 			shown += 1
-	message.text = "%d characters" % shown if shown != 1 else "1 character"
+	var noun = "unit" if host.unit_mode else "character"
+	message.text = "%d %s%s" % [shown,noun,"" if shown==1 else "s"]
 
 func manage(column,record):
 	if column.get_child_count() > 2:
@@ -147,13 +152,15 @@ func manage(column,record):
 	button(row,"Duplicate",duplicate_record.bind(record))
 	button(row,"Delete",confirm.bind("Delete " + record.name + " permanently?",remove_record.bind(record)))
 	button(menus,"Export JSON",export.bind(record,false))
+	if host.unit_mode:
+		button(menus,"Export RTS bundle (ZIP)",export_rts.bind(record))
 	button(menus,"Printable sheet",export.bind(record,true))
 	host.scroll.call_deferred("ensure_control_visible",menus)
 
 func confirm(question,callback):
 	var dialog = ConfirmationDialog.new()
 	add_child(dialog)
-	dialog.title = "Character Library"
+	dialog.title = host.library()
 	dialog.dialog_text = question.left(90)
 	dialog.confirmed.connect(callback)
 	dialog.confirmed.connect(dialog.queue_free)
@@ -171,7 +178,7 @@ func generate():
 	if pack.is_empty():
 		message.text = "Ruleset unavailable."
 		return
-	var rules = Heroes.Rules.new(pack)
+	var rules = Heroes.Rules.new(pack,host.unit_mode)
 	Heroes.roll(rules,"all")
 	request_open(Heroes.make(rules,Heroes.new_id(),"draft"))
 
@@ -185,7 +192,7 @@ func duplicate_record(record):
 
 func remove_record(record):
 	if host.storage.remove_record(record.id) != OK:
-		message.text = "Could not delete this character."
+		message.text = "Could not delete this record."
 		return
 	if host.creator and host.creator.draft_id == record.id:
 		host.creator.draft_id = Heroes.new_id()
@@ -196,7 +203,7 @@ func remove_record(record):
 
 func store(data):
 	if host.storage.save_record(data) != OK:
-		message.text = "Could not save character."
+		message.text = "Could not save record."
 		return
 	filter.select(0)
 	search.clear()
@@ -208,7 +215,7 @@ func paste():
 	clear_nodes(transfer)
 	var input = TextEdit.new()
 	input.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	input.placeholder_text = "Paste character JSON here"
+	input.placeholder_text = "Paste unit JSON here" if host.unit_mode else "Paste character JSON here"
 	input.custom_minimum_size.y = 145
 	transfer.add_child(input)
 	var row = HBoxContainer.new()
@@ -224,8 +231,8 @@ func paste():
 
 func import_text(raw):
 	var data = Heroes.decode(raw,pack) if not pack.is_empty() else {}
-	if data.is_empty():
-		message.text = "Invalid character or unsupported ruleset."
+	if data.is_empty() or (data.get("mode")=="rts")!=host.unit_mode:
+		message.text = "Invalid record for " + host.library() + "."
 	else:
 		store(data)
 
@@ -235,6 +242,28 @@ func copy(value):
 		message.text = "Copied to clipboard."
 	else:
 		message.text = "Clipboard unavailable."
+
+func export_rts(record):
+	var Exporter = preload("res://core/rts_export.gd")
+	var metadata = Exporter.package(record,pack)
+	if metadata.is_empty():
+		message.text = "This unit cannot be exported."
+		return
+	clear_nodes(transfer)
+	message.text = "RTS bundle includes unit.json, character.png and portrait.png (2D art, not 3D)."
+	var row = HBoxContainer.new()
+	transfer.add_child(row)
+	button(row,"Save RTS ZIP",file_dialog.bind(true,"zip",record.id+".zip",func(path):
+		if not path.to_lower().ends_with(".zip"):
+			message.text = "Choose a .zip filename."
+			return
+		message.text = "Rendering unit artwork..."
+		var character_png = await Exporter.render(record.choices,Exporter.MODEL_SIZE,false)
+		var portrait_png = await Exporter.render(record.choices,Exporter.PORTRAIT_SIZE,true)
+		var err = Exporter.write_zip(path,metadata,character_png,portrait_png)
+		message.text = "Saved RTS bundle to " + path if err==OK else "RTS export failed (error %d)." % err))
+	button(row,"Close",clear_nodes.bind(transfer))
+	host.scroll.scroll_vertical = 0
 
 func export(record,printable):
 	clear_nodes(transfer)

@@ -8,6 +8,30 @@ const MUTED := Color("b1c1d5")
 var storage = Storage.new()
 var catalog = Catalog.new()
 var creator
+var unit_mode := false
+var other_creator
+var other_storage
+
+func builder():
+	return "RTS Unit Builder" if unit_mode else "Create Character"
+
+func library():
+	return "Unit Library" if unit_mode else "Character Library"
+
+func switch_mode(units):
+	if units==unit_mode:
+		return
+	if creator:
+		creator.banner.hide()
+	var current = creator
+	creator = other_creator
+	other_creator = current
+	var store = storage
+	storage = other_storage if other_storage else Storage.new(store.root.path_join("units"))
+	other_storage = store
+	writable = storage.prepare()==OK
+	unit_mode = units
+
 var page := "Home"
 var box := VBoxContainer.new()
 var scroll := ScrollContainer.new()
@@ -45,7 +69,7 @@ func layout():
 	queue_redraw()
 
 func _draw():
-	if page in ["Create Character","Character Library"]:
+	if page in [builder(),library()]:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("090a10"))
 		return
 	var middle := size * 0.5
@@ -99,13 +123,15 @@ func action(title: String, destination, primary := false):
 
 func show_page(destination: String):
 	box.add_theme_constant_override("separation",12)
+	if destination in ["RTS Unit Builder","Unit Library","Character Library","Create Character"]:
+		switch_mode(destination in ["RTS Unit Builder","Unit Library"])
 	page = destination
 	queue_redraw()
 	for node in box.get_children():
 		box.remove_child(node)
 		node.queue_free()
 	scroll.scroll_vertical = 0
-	if page == "Create Character" and catalog.packs.has("srd.2014"):
+	if page == builder() and catalog.packs.has("srd.2014"):
 		if not creator:
 			creator = preload("res://ui/creator.gd").new(self,catalog.packs["srd.2014"])
 		creator.draw_page()
@@ -118,7 +144,7 @@ func show_page(destination: String):
 	mark.draw.connect(emblem.bind(mark))
 	box.add_child(mark)
 	label("Character Creator" if page == "Home" else page, 31, INK)
-	if page == "Character Library":
+	if page == library():
 		mark.custom_minimum_size.y = 0
 		mark.hide()
 		box.get_child(-1).add_theme_color_override("font_color",GOLD)
@@ -128,9 +154,9 @@ func show_page(destination: String):
 		"Home":
 			label("F A N T A S Y    •    R P G", 14, GOLD)
 			box.add_child(HSeparator.new())
-			for title in ["Create Character", "Character Library", "Content Editor", "Settings", "Check for Updates"]:
+			for title in ["Create Character", "Character Library", "RTS Unit Builder", "Unit Library", "Content Editor", "Settings", "Check for Updates"]:
 				action(title, title, title == "Create Character")
-		"Create Character":
+		"Create Character","RTS Unit Builder":
 			label("RULESETS", 15, GOLD)
 			for pack in catalog.packs.values():
 				if pack.stages.size():
@@ -138,7 +164,7 @@ func show_page(destination: String):
 					label("%d stages planned · Creation coming in Phase 2" % pack.stages.size())
 			if catalog.packs.is_empty():
 				label("No rulesets available. Check the Content Editor.")
-		"Character Library":
+		"Character Library","Unit Library":
 			if writable:
 				box.add_child(preload("res://ui/library.gd").new(self))
 		"Content Editor":
@@ -161,7 +187,7 @@ func show_page(destination: String):
 
 func _notification(what):
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if page == "Create Character" and creator and creator.expanded:
+		if page == builder() and creator and creator.expanded:
 			creator.toggle()
 		elif page == "Home":
 			get_tree().quit()
@@ -173,7 +199,7 @@ func open_draft(record):
 	if creator:
 		creator.banner.queue_free()
 		creator = null
-	show_page("Create Character")
+	show_page(builder())
 	if record and creator:
 		creator.draft_id = record.id
 		creator.c = record.choices.duplicate(true)

@@ -3,7 +3,7 @@ extends Control
 const ART = preload("res://ui/heroes.png")
 const GOLD = Color("f5d393")
 const IVORY = Color("fff0d4")
-const SHORT = {"race":"Race","appearance":"Looks","background":"Origin","class":"Class","scores":"Scores","skills":"Skills","features":"Traits","spells":"Spells","gear":"Gear","identity":"Story","sheet":"Review"}
+const SHORT = {"race":"Race","appearance":"Looks","background":"Origin","class":"Class","scores":"Scores","skills":"Skills","features":"Traits","attacks":"Attack","spells":"Spells","gear":"Gear","identity":"Story","sheet":"Review"}
 const TITLES = {"race":"Select Your Race","class":"Select Your Class","background":"Select Your Background","gear":"Select Equipment"}
 var owner_ui
 var rail := ScrollContainer.new()
@@ -102,7 +102,7 @@ func _init(controller):
 		line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		line.add_theme_font_override("font",serif)
 		line.add_theme_color_override("font_color",IVORY)
-	title.text = "Character Creator"
+	title.text = controller.host.builder() if controller.rules.unit else "Character Creator"
 	title.add_theme_font_size_override("font_size",23)
 	section.add_theme_font_size_override("font_size",21)
 	for b in [menu,save,back,stats]:
