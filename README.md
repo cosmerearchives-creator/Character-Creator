@@ -2,6 +2,12 @@
 
 An offline fantasy character creator for portrait Android phones. No combat or world simulation.
 
+## Android alpha 13
+
+core/updater.gd reads the GitHub release list when the app opens, prereleases included. It can be turned off under Check for Updates. A newer version adds a button to Home. Downloads start on request, are checked against the SHA-256 digest from GitHub and are then passed to the Android installer, which asks for approval. No character data is sent.
+
+A release is offered only when its tag looks like v0.12.0-alpha.13, the number is higher than the installed config/version and it has one APK. Keep the package ID and signing certificate, and raise version/code each time. Everything else in the app works offline.
+
 ## Android alpha 9
 
 Adds levels 1 to 20, illustrated race, background and class cards, three paths per class, feats, level-based class choices and character tags. See Local progression preview and Paths, feats and class choices below. Path cards use icons.

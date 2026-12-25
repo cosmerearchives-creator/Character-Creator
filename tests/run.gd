@@ -626,7 +626,55 @@ func check_pick_limits(main):
 	buttons[0].pressed.emit()
 	check(ui.stage=="features" and main.box.get_child(0).tab=="picks","Open choices from Level")
 
-const PARTS = ["units","core","view0","view1","view2","panels","builds","library","features","limits",
+func check_updates(main):
+	var Updater = preload("res://core/updater.gd")
+	for pair in [["0.11.1","0.11.0",true],["v0.12.0-alpha.13","0.11.0",true],["0.9.0","0.11.0",false],["0.11.0","0.11.0",false],["1.0","0.99.9",true]]:
+		check(Updater.newer(pair[0],pair[1])==pair[2],"Compare "+str(pair))
+	var make = func(tag,changes := {}):
+		var asset = {"browser_download_url":Updater.FILES+tag+"/CharacterCreator.apk","digest":"sha256:"+"a".repeat(64),"size":100.0}
+		asset.merge(changes,true)
+		return {"tag_name":tag,"name":tag,"body":"Notes","draft":false,"prerelease":true,"assets":[asset]}
+	var found = Updater.pick([make.call("v0.12.0-alpha.13"),make.call("v0.14.0-alpha.15"),make.call("v0.13.0-alpha.14")],"0.11.0")
+	check(found.version=="0.14.0" and found.sha256=="a".repeat(64),"Highest prerelease")
+	check(Updater.pick([make.call("v0.11.0-alpha.12")],"0.11.0").is_empty(),"Already current")
+	for bad in [{"browser_download_url":"https://example.com/a.apk"},{"browser_download_url":Updater.FILES+"v9.0.0/a.zip"},{"digest":""},{"digest":null},{"size":0},{"size":"big"},{"size":1e12}]:
+		check(Updater.pick([make.call("v9.0.0",bad)],"0.11.0").is_empty(),"Reject asset "+str(bad))
+	for bad in [null,{},[4],[{"tag_name":"nightly"}],[{"tag_name":"v9.0.0","assets":null}],[{"tag_name":"v9.0.0","draft":true}]]:
+		check(Updater.pick(bad,"0.11.0").is_empty(),"Reject list "+str(bad))
+	var updater = main.updater
+	check(updater.state=="idle","No network use outside Android")
+	updater.folder = "user://test_updates_%d" % OS.get_process_id()
+	updater.settings = updater.folder.path_join("settings.cfg")
+	DirAccess.make_dir_recursive_absolute(updater.folder)
+	check(updater.automatic(),"Automatic by default")
+	updater.set_automatic(false)
+	check(not updater.automatic(),"Remember the switch")
+	updater.current = "0.11.0"
+	main.show_page("Home")
+	updater.checked(HTTPRequest.RESULT_SUCCESS,200,[],JSON.stringify([make.call("v0.12.0")]).to_utf8_buffer())
+	check(updater.state=="found" and main.box.get_children().any(func(n):return n is Button and n.text=="Update to 0.12.0"),"Home offers the update")
+	main.show_page("Check for Updates")
+	for sample in [["damaged","failed"],["good","ready"]]:
+		var part = updater.folder.path_join("update.part")
+		var file = FileAccess.open(part,FileAccess.WRITE)
+		file.store_string("good")
+		file.close()
+		if sample[1]=="ready":
+			updater.release.sha256 = FileAccess.get_sha256(part)
+		updater.downloaded(HTTPRequest.RESULT_SUCCESS,200,[],PackedByteArray())
+		check(updater.state==sample[1] and FileAccess.file_exists(updater.folder.path_join("update.apk"))==(sample[1]=="ready") and not FileAccess.file_exists(part),"Verify "+sample[0]+" file")
+	for state in ["idle","checking","current","found","downloading","ready","failed"]:
+		updater.become(state,"Message")
+		await process_frame
+		await process_frame
+		check(main.box.size.x<=main.scroll.size.x and main.box.get_child_count()>4,"Update page "+state)
+	updater.checked(HTTPRequest.RESULT_CANT_CONNECT,0,[],PackedByteArray())
+	check(updater.state=="failed","Offline is harmless")
+	for file in DirAccess.get_files_at(updater.folder):
+		DirAccess.remove_absolute(updater.folder.path_join(file))
+	DirAccess.remove_absolute(updater.folder)
+
+const PARTS = ["updates","units","core","view0","view1","view2","panels","builds","library","features","limits",
 	"pages00","pages01","pages02","pages03","pages10","pages11","pages12","pages13","pages20","pages21","pages22","pages23"]
 
 # Run everything, or pass part names after -- to run a selection in its own process.
@@ -660,6 +708,9 @@ func run_part(part):
 		"units":
 			main = await open_creator()
 			await check_units(main)
+		"updates":
+			main = await open_creator()
+			await check_updates(main)
 		"core":
 			check_core()
 		"view0","view1","view2":

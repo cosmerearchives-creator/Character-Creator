@@ -11,6 +11,8 @@ var creator
 var unit_mode := false
 var other_creator
 var other_storage
+var updater = preload("res://core/updater.gd").new()
+var progress: ProgressBar
 
 func builder():
 	return "RTS Unit Builder" if unit_mode else "Create Character"
@@ -50,7 +52,59 @@ func _ready():
 	box.add_theme_constant_override("separation", 12)
 	resized.connect(layout)
 	layout()
+	updater.changed.connect(updates_changed)
+	updater.progressed.connect(func():
+		if is_instance_valid(progress):
+			progress.value = updater.percent)
 	show_page("Home")
+	add_child(updater)
+
+func updates_changed():
+	if page == "Check for Updates" or (page == "Home" and updater.state in ["found","ready"]):
+		show_page(page)
+
+func unsaved() -> bool:
+	return [creator,other_creator].any(func(item):return item and item.c != item.last_saved)
+
+func updates():
+	label("Installed version " + updater.current)
+	if updater.message:
+		label(updater.message,19,GOLD)
+	match updater.state:
+		"found","failed","ready","downloading":
+			if updater.release.size():
+				label("%s   ·   %d MB" % [updater.release.name,ceili(updater.release.size/1048576.0)],16,INK)
+	match updater.state:
+		"idle","current":
+			action("Check now",updater.check,true)
+		"failed":
+			if updater.release.size():
+				action("Download again",updater.download,true)
+			action("Check now",updater.check)
+		"found":
+			if updater.release.notes:
+				label(updater.release.notes,14)
+			action("Download update",updater.download,true)
+		"downloading":
+			progress = ProgressBar.new()
+			progress.custom_minimum_size.y = 30
+			progress.value = maxi(0,updater.percent)
+			box.add_child(progress)
+			action("Cancel",updater.cancel)
+		"ready":
+			if unsaved():
+				label("You have unsaved edits. Save them before installing.",16,GOLD)
+			label("Android will ask you to approve the install. The first time, it may also ask you to allow installs from this app. Saved characters stay on this device.",15)
+			action("Install update",updater.install,true)
+	var toggle := CheckButton.new()
+	toggle.text = "Check when the app opens"
+	toggle.custom_minimum_size.y = 52
+	toggle.add_theme_font_size_override("font_size",16)
+	toggle.button_pressed = updater.automatic()
+	toggle.toggled.connect(updater.set_automatic)
+	box.add_child(toggle)
+	action("View releases on GitHub",OS.shell_open.bind(updater.PAGE))
+	label("Checks contact GitHub only. No character data is sent.",13)
 
 func layout():
 	var inset := Vector2(22, 26)
@@ -154,6 +208,8 @@ func show_page(destination: String):
 		"Home":
 			label("F A N T A S Y    •    R P G", 14, GOLD)
 			box.add_child(HSeparator.new())
+			if updater.state in ["found","ready"]:
+				action("Update to " + updater.release.version,"Check for Updates",true)
 			for title in ["Create Character", "Character Library", "RTS Unit Builder", "Unit Library", "Content Editor", "Settings", "Check for Updates"]:
 				action(title, title, title == "Create Character")
 		"Create Character","RTS Unit Builder":
@@ -180,8 +236,7 @@ func show_page(destination: String):
 			label("Level and spell data adapted from 5e-bits/5e-database (2014)\n"+catalog.packs.get("srd.2014",{}).get("credits",""),13)
 			label("Includes material adapted from the System Reference Document 5.1 by Wizards of the Coast LLC, https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ . Descriptions condensed and starter choices curated.",14)
 		"Check for Updates":
-			label("Installed version " + ProjectSettings.get_setting("application/config/version"))
-			label("GitHub update checks are planned for Phase 6. No request was sent.")
+			updates()
 	if page != "Home":
 		action("Back to Menu", "Home")
 
